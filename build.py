@@ -20,7 +20,7 @@ BIZ = {
     "phone": "+905415014237",
     "phone_display": "+90 541 501 42 37",
     "whatsapp": "905415014237",
-    "email": "nurivatankulu@gmail.com",
+    "email": "info@fsmwatermakers.com",
     "street": "Natoyolu Cad. No: 236A",
     "district": "Ümraniye",
     "city": "İstanbul",
