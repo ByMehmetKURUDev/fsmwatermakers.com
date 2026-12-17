@@ -28,50 +28,100 @@ BIZ = {
 }
 
 CSS = """
-:root{--navy:#0b2a5b;--blue:#1565c0;--sky:#e8f1fb;--sea:#0e7c86;--ink:#1b2430;--mute:#5b6675;--line:#dfe6ee;--bg:#fff;--r:14px}
-*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
-body{margin:0;font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
-img{max-width:100%;height:auto;display:block}a{color:var(--blue)}
-.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
-.skip{position:absolute;left:-999px}.skip:focus{left:10px;top:10px;background:#fff;padding:8px;z-index:9}
-header{border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;z-index:5}
-.hd{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:68px}
+:root{--navy:#071d3f;--navy2:#0b2a5b;--blue:#1565c0;--cyan:#38bdf8;--sky:#eef5fc;--sea:#0b6e77;--ink:#14202e;--mute:#556274;--line:#e2e8f0;--bg:#fff;--r:18px;--sh:0 1px 2px rgba(7,29,63,.06),0 8px 24px rgba(7,29,63,.08)}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;font:17px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+img,video{max-width:100%;height:auto;display:block}a{color:var(--blue)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+.skip{position:absolute;left:-999px}.skip:focus{left:10px;top:10px;background:#fff;padding:8px;z-index:20}
+header{background:rgba(255,255,255,.92);backdrop-filter:saturate(180%) blur(10px);-webkit-backdrop-filter:saturate(180%) blur(10px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:72px}
 .hd img{width:170px;height:auto}
-nav ul{display:flex;flex-wrap:wrap;gap:4px 18px;list-style:none;margin:0;padding:0}
-nav a{color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}nav a:hover{color:var(--blue)}
-.btn{display:inline-block;background:var(--blue);color:#fff;font-weight:700;padding:12px 20px;border-radius:999px;text-decoration:none;border:0;cursor:pointer;font-size:16px}
-.btn:hover{background:var(--navy)}.btn.alt{background:#fff;color:var(--navy);border:2px solid var(--navy)}
-.btn.wa{background:#0b6b38}
-.hero{background:linear-gradient(180deg,var(--sky),#fff);padding:48px 0 32px}
-.hero .g{display:grid;grid-template-columns:1.1fr 1fr;gap:32px;align-items:center}
-h1{font-size:clamp(30px,4.4vw,46px);line-height:1.15;color:var(--navy);margin:0 0 14px}
-h2{font-size:clamp(24px,3vw,32px);color:var(--navy);line-height:1.25;margin:0 0 12px}
-h3{font-size:20px;color:var(--navy);margin:0 0 8px}
-.lead{font-size:19px;color:var(--mute)}
-.slogan{font-style:italic;color:var(--sea);border-left:4px solid var(--sea);padding-left:14px;margin:18px 0}
-.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
-section{padding:44px 0}section.tint{background:var(--sky)}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px}
-.card{border:1px solid var(--line);border-radius:var(--r);padding:20px;background:#fff}
-.card img{border-radius:10px;margin-bottom:12px;background:#f6f8fb}
-.card a.more{font-weight:700;text-decoration:none}
-.pill{display:inline-block;background:var(--sky);color:var(--navy);border-radius:999px;padding:2px 10px;font-size:14px;font-weight:700}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start}
-table{width:100%;border-collapse:collapse;font-size:16px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line)}th{color:var(--navy)}
-.tbl{overflow-x:auto}
-ul.ticks{padding-left:0;list-style:none}ul.ticks li{padding-left:28px;position:relative;margin:6px 0}
+nav ul{display:flex;flex-wrap:wrap;gap:4px 22px;list-style:none;margin:0;padding:0}
+nav a{color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;padding:6px 0;border-bottom:2px solid transparent}nav a:hover{color:var(--blue);border-color:var(--cyan)}
+.btn{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#1565c0,#0b4aa0);color:#fff;font-weight:700;padding:13px 24px;border-radius:999px;text-decoration:none;border:0;cursor:pointer;font-size:16px;box-shadow:0 6px 18px rgba(21,101,192,.3);transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 10px 24px rgba(21,101,192,.38)}
+.btn.alt{background:#fff;color:var(--navy2);box-shadow:none;border:2px solid var(--navy2)}
+.btn.ghost{background:rgba(255,255,255,.1);color:#fff;border:1.5px solid rgba(255,255,255,.55);box-shadow:none}
+.btn.wa{background:#0b6b38;box-shadow:0 6px 18px rgba(11,107,56,.3)}
+h1{font-size:clamp(34px,5.2vw,60px);line-height:1.08;letter-spacing:-.025em;color:var(--navy);margin:0 0 18px}
+h2{font-size:clamp(27px,3.4vw,40px);line-height:1.15;letter-spacing:-.02em;color:var(--navy);margin:0 0 14px}
+h3{font-size:20px;color:var(--navy);margin:0 0 8px;letter-spacing:-.01em}
+.eyebrow{display:inline-block;font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--sea);margin-bottom:10px}
+.lead{font-size:19px;color:var(--mute);max-width:62ch}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+section{padding:80px 0}section.tint{background:var(--sky)}section.tight{padding:48px 0}
+.center{text-align:center}.center .lead{margin-left:auto;margin-right:auto}
+.hero{position:relative;color:#fff;background:var(--navy);overflow:hidden;padding:0}
+.hero picture,.hero .bg{position:absolute;inset:0}.hero .bg img{width:100%;height:100%;object-fit:cover;object-position:70% 50%;opacity:.5}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,rgba(7,29,63,.96) 20%,rgba(7,29,63,.55) 60%,rgba(7,29,63,.15))}
+.hero .in{position:relative;z-index:2;padding:110px 0 150px;max-width:660px}
+.hero h1{color:#fff}.hero .lead{color:#d6e4f5}
+.hero .slogan{font-size:18px;color:#bfe6ff;border-left:3px solid var(--cyan);padding-left:16px;margin:22px 0}
+.hero .slogan b{color:#fff}
+.wave{position:absolute;left:0;right:0;bottom:-1px;z-index:3;width:100%;height:70px}
+.stats{position:relative;z-index:4;margin-top:-56px}
+.stats .g{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-radius:var(--r);box-shadow:var(--sh);overflow:hidden}
+.stats .s{padding:24px 22px;border-right:1px solid var(--line)}.stats .s:last-child{border-right:0}
+.stats b{display:block;font-size:28px;color:var(--navy);letter-spacing:-.02em}.stats span{color:var(--mute);font-size:15px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px}
+.card{border:1px solid var(--line);border-radius:var(--r);padding:26px;background:#fff;box-shadow:var(--sh);transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgba(7,29,63,.06),0 16px 36px rgba(7,29,63,.12)}
+.ico{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#e0f2fe,#dbeafe);margin-bottom:16px}
+.ico svg{width:28px;height:28px;stroke:var(--blue);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.five{grid-template-columns:repeat(5,1fr);gap:18px}.five .pc .bd{padding:18px}.five h3{font-size:18px}
+.pc .ph.ct{background:#fff}.pc .ph.ct img{object-fit:contain;padding:12px}
+.pc{padding:0;overflow:hidden;display:flex;flex-direction:column}
+.pc .ph{background:linear-gradient(180deg,#f4f8fc,#e8f0f9);aspect-ratio:4/3;display:grid;place-items:center;overflow:hidden}
+.pc .ph img{width:100%;height:100%;object-fit:cover;transition:transform .4s}.pc:hover .ph img{transform:scale(1.04)}
+.pc .bd{padding:22px 24px 24px;display:flex;flex-direction:column;gap:6px;flex:1}
+.pc .bd p{margin:0 0 8px;color:var(--mute)}.pc .more{margin-top:auto}
+.pill{display:inline-block;align-self:flex-start;background:#e0f2fe;color:#075985;border-radius:999px;padding:3px 12px;font-size:13px;font-weight:800;letter-spacing:.02em}
+a.more{font-weight:700;text-decoration:none}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+.rounded{border-radius:var(--r);box-shadow:var(--sh);overflow:hidden}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;counter-reset:s}
+.step{position:relative;padding:26px 22px;border-radius:var(--r);background:#fff;border:1px solid var(--line)}
+.step:before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--navy2);color:#fff;font-weight:800;margin-bottom:14px}
+.step p{margin:0;color:var(--mute);font-size:16px}
+.gal{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:220px;gap:14px}
+.gal figure{margin:0;position:relative;border-radius:16px;overflow:hidden;background:#dbe5f0}
+.gal figure img{width:100%;height:100%;object-fit:cover}
+.gal .t{grid-row:span 2}.gal .w{grid-column:span 2}
+.gal figcaption{position:absolute;left:0;right:0;bottom:0;padding:28px 14px 10px;color:#fff;font-size:14px;font-weight:600;background:linear-gradient(transparent,rgba(7,29,63,.85))}
+.dark{background:radial-gradient(1200px 500px at 80% 0,#12407f,transparent),var(--navy);color:#d6e4f5}
+.dark h2,.dark h3{color:#fff}.dark .lead{color:#c3d4ea}.dark .eyebrow{color:var(--cyan)}
+.vid{border-radius:var(--r);overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.35);background:#000;aspect-ratio:16/9}
+.vid video{width:100%;height:100%;object-fit:cover}
+.quote{font-size:clamp(24px,3vw,36px);line-height:1.3;color:#fff;font-weight:700;letter-spacing:-.01em;margin:0}
+.quote em{color:var(--cyan);font-style:normal}
+.band{background:linear-gradient(120deg,#0b4aa0,#0e7c86);color:#fff;border-radius:24px;padding:48px;display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between}
+.band h2{color:#fff;margin:0}.band p{margin:6px 0 0;color:#d9f1ff}
+.band .btn{background:#fff;color:var(--navy2)}
+.refs{display:flex;flex-wrap:wrap;gap:10px}.refs span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:15px;font-weight:600;color:var(--navy2)}
+table{width:100%;border-collapse:collapse;font-size:16px}th,td{text-align:left;padding:12px;border-bottom:1px solid var(--line)}th{color:var(--navy)}
+.tbl{overflow-x:auto;background:#fff;border-radius:var(--r);border:1px solid var(--line)}
+ul.ticks{padding-left:0;list-style:none}ul.ticks li{padding-left:30px;position:relative;margin:8px 0}
 ul.ticks li:before{content:"";position:absolute;left:4px;top:10px;width:12px;height:7px;border-left:3px solid var(--sea);border-bottom:3px solid var(--sea);transform:rotate(-45deg)}
-.bc{font-size:14px;color:var(--mute);padding:14px 0 0}.bc a{color:var(--mute)}
-details{border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:10px 0;background:#fff}
+.bc{font-size:14px;color:var(--mute);padding:16px 0 0}.bc a{color:var(--mute)}
+.ph-hero{background:linear-gradient(180deg,var(--sky),#fff);padding:56px 0}
+details{border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin:12px 0;background:#fff}
 summary{font-weight:700;cursor:pointer;color:var(--navy)}
-form{display:grid;gap:14px}label{font-weight:600;display:grid;gap:6px}
-input,select,textarea{font:inherit;padding:11px 12px;border:1px solid #b8c4d2;border-radius:10px;width:100%}
+form{display:grid;gap:14px;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:26px;box-shadow:var(--sh)}label{font-weight:600;display:grid;gap:6px}
+input,select,textarea{font:inherit;padding:12px 14px;border:1px solid #b8c4d2;border-radius:12px;width:100%;background:#fbfdff}
+input:focus,select:focus,textarea:focus{outline:3px solid #bae6fd;border-color:var(--blue)}
 textarea{min-height:110px}
 .note{font-size:15px;color:var(--mute)}
-footer{background:var(--navy);color:#dbe6f5;padding:36px 0;font-size:15px}footer a{color:#fff}
-footer .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px}
-.fab{position:fixed;right:16px;bottom:16px;z-index:9;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
-@media(max-width:820px){.hero .g,.grid2{grid-template-columns:1fr}nav ul{gap:4px 12px}nav a{font-size:14px}.hd{flex-wrap:wrap;padding-top:8px;padding-bottom:8px}header{position:static}}
+footer{background:var(--navy);color:#c3d4ea;padding:56px 0 30px;font-size:15px}footer a{color:#fff;text-decoration:none}footer a:hover{text-decoration:underline}
+footer .g{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:28px}
+footer .lg{background:#fff;border-radius:12px;padding:8px 12px;display:inline-block;margin-bottom:12px}
+footer strong{color:#fff}
+.fab{position:fixed;right:16px;bottom:16px;z-index:9;border-radius:999px}
+@media(max-width:1100px){.five{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:900px){.five{grid-template-columns:1fr 1fr}.steps{grid-template-columns:1fr 1fr}.gal{grid-template-columns:1fr 1fr}.stats .g{grid-template-columns:1fr 1fr}.stats .s:nth-child(2){border-right:0}.stats .s{border-bottom:1px solid var(--line)}footer .g{grid-template-columns:1fr 1fr}}
+@media(max-width:820px){.grid2{grid-template-columns:1fr;gap:28px}nav ul{gap:4px 14px}nav a{font-size:14px}.hd{flex-wrap:wrap;padding-top:8px;padding-bottom:8px}header{position:static}section{padding:56px 0}.hero .in{padding:64px 0 120px}.band{padding:30px}}
+@media(max-width:520px){.hd>.btn{display:none}.five,.steps,.gal{grid-template-columns:1fr}.gal .w{grid-column:auto}.gal .t{grid-row:auto}footer .g{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 """
 
 NAV = [
@@ -141,7 +191,7 @@ PRODUCTS = [
         "slug": "poseidon",
         "name": "FSM Poseidon",
         "img": "poseidon",
-        "cap": "Tek veya çift uzun membran",
+        "cap": "Tek / çift membran",
         "power": "230 V / 380 V",
         "fit": "Büyük yatlar, gemiler ve kıyı tesisleri",
         "short": "Tek ve çift membran seçenekli, profesyonel kullanım serisi.",
@@ -344,7 +394,7 @@ def page(path, title, desc, body, schema=None, crumbs=None, lang="tr"):
 <title>{escape(title)}</title><meta name="description" content="{escape(desc)}">
 <link rel="canonical" href="{canonical}"><link rel="alternate" hreflang="tr" href="{canonical}"><link rel="alternate" hreflang="x-default" href="{canonical}">
 <meta property="og:type" content="website"><meta property="og:title" content="{escape(title)}"><meta property="og:description" content="{escape(desc)}">
-<meta property="og:url" content="{canonical}"><meta property="og:image" content="{SITE}/img/hero-1200.webp"><meta property="og:locale" content="tr_TR">
+<meta property="og:url" content="{canonical}"><meta property="og:image" content="{SITE}/img/hero-bg-1600.webp"><meta property="og:locale" content="tr_TR">
 <meta name="theme-color" content="#0b2a5b"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>{CSS.strip()}</style>{ld}</head><body>
 <a class="skip" href="#main">İçeriğe geç</a>
@@ -352,7 +402,7 @@ def page(path, title, desc, body, schema=None, crumbs=None, lang="tr"):
 <nav aria-label="Ana menü"><ul>{nav}</ul></nav><a class="btn" href="/teklif-al/">Teklif al</a></div></header>
 {bc}<main id="main">{body}</main>
 <footer><div class="wrap g">
-<div><strong>FSM Watermakers</strong><br>Tekne ve yatlar için sessiz su yapıcı sistemleri. Türkiye'de üretim, İtalyan pompa ve bileşenler.</div>
+<div><span class="lg"><img src="/img/logo-480.webp" alt="FSM Watermakers" width="150" height="44" loading="lazy"></span><br>Tekne ve yatlar için sessiz su yapıcı sistemleri. Türkiye'de üretim, İtalyan pompa ve bileşenler.</div>
 <div><strong>İletişim</strong><br>{BIZ['street']}, {BIZ['district']} / {BIZ['city']}<br><a href="tel:{BIZ['phone']}">{BIZ['phone_display']}</a><br><a href="mailto:{BIZ['email']}">{BIZ['email']}</a></div>
 <div><strong>Ürünler</strong><br>{'<br>'.join(f'<a href="/urunler/{p["slug"]}/">{p["name"]}</a>' for p in PRODUCTS)}</div>
 <div><strong>Bölgeler</strong><br>{'<br>'.join(f'<a href="/bolgeler/{r["slug"]}/">{r["name"]}</a>' for r in REGIONS)}</div>
@@ -377,7 +427,7 @@ def org_schema():
         "name": BIZ["name"],
         "url": SITE + "/",
         "logo": SITE + "/img/logo-480.webp",
-        "image": SITE + "/img/hero-1200.webp",
+        "image": SITE + "/img/hero-bg-1600.webp",
         "telephone": BIZ["phone"],
         "email": BIZ["email"],
         "description": "Tekne, yat, gulet ve ticari gemiler için deniz suyundan içme suyu üreten sessiz su yapıcı (watermaker) üreticisi. Satış, kurulum ve servis.",
@@ -399,41 +449,45 @@ def org_schema():
     }
 
 
-def img(name, alt, w=640, big=None, eager=False):
-    w_h = {
-        "logo": (480, 140),
-        "hero": (640, 425),
-        "atolye": (640, 480),
-        "montaj-tekne": (640, 853),
-        "yat-sirena": (640, 427),
-        "pompa": (640, 853),
-        "nemo": (640, 390),
-        "octopus": (640, 328),
-        "poseidon": (640, 359),
-        "whale": (640, 299),
-        "shark": (640, 347),
-    }
-    ww, hh = w_h[name]
-    srcset = (
-        f' srcset="/img/{name}-640.webp 640w, /img/{name}-{big}.webp {big}w" sizes="(max-width:820px) 100vw, 560px"'
-        if big
-        else ""
-    )
+def webp_size(path):
+    """Return (width, height) of a WebP file using only its header."""
+    with open(path, "rb") as f:
+        d = f.read(40)
+    kind = d[12:16]
+    if kind == b"VP8X":
+        return 1 + int.from_bytes(d[24:27], "little"), 1 + int.from_bytes(d[27:30], "little")
+    if kind == b"VP8 ":
+        return int.from_bytes(d[26:28], "little") & 0x3FFF, int.from_bytes(d[28:30], "little") & 0x3FFF
+    b = int.from_bytes(d[21:25], "little")
+    return (b & 0x3FFF) + 1, ((b >> 14) & 0x3FFF) + 1
+
+
+def img(name, alt, big=None, eager=False, sizes="(max-width:820px) 100vw, 560px", cls=""):
+    base = 800 if os.path.exists(os.path.join(OUT, "img", f"{name}-800.webp")) else 640
+    ww, hh = webp_size(os.path.join(OUT, "img", f"{name}-{base}.webp"))
+    if big is None:
+        for cand in (1600, 1200, 1194, 1060):
+            if os.path.exists(os.path.join(OUT, "img", f"{name}-{cand}.webp")):
+                big = cand
+                break
+    srcset = f' srcset="/img/{name}-{base}.webp {base}w, /img/{name}-{big}.webp {big}w" sizes="{sizes}"' if big else ""
     load = 'fetchpriority="high"' if eager else 'loading="lazy" decoding="async"'
-    return f'<img src="/img/{name}-640.webp"{srcset} alt="{escape(alt)}" width="{ww}" height="{hh}" {load}>'
+    c = f' class="{cls}"' if cls else ""
+    return f'<img{c} src="/img/{name}-{base}.webp"{srcset} alt="{escape(alt)}" width="{ww}" height="{hh}" {load}>'
 
 
-BIG = {
-    "hero": 1200,
-    "atolye": 1200,
-    "montaj-tekne": 1200,
-    "yat-sirena": 1200,
-    "nemo": 1200,
-    "octopus": 1200,
-    "poseidon": 1060,
-    "whale": 1200,
-    "shark": 1194,
+ICONS = {
+    "quiet": '<svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m22 9-6 6M16 9l6 6"/></svg>',
+    "auto": '<svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>',
+    "italy": '<svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>',
+    "service": '<svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>',
+    "drop": '<svg viewBox="0 0 24 24"><path d="M12 2.7S5 10 5 15a7 7 0 0 0 14 0c0-5-7-12.3-7-12.3z"/></svg>',
+    "shield": '<svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>',
 }
+
+
+def icon(k):
+    return f'<div class="ico" aria-hidden="true">{ICONS[k]}</div>'
 
 
 def quote_btn(model=""):
@@ -444,30 +498,61 @@ def quote_btn(model=""):
 def build():
     os.makedirs(OUT, exist_ok=True)
     cards = "".join(
-        f"""<div class="card">{img(p['img'], p['name'] + ' su yapıcı')}<span class="pill">{p['cap']}</span>
-<h3>{p['name']}</h3><p>{p['short']}</p><a class="more" href="/urunler/{p['slug']}/">İncele →</a></div>"""
+        f"""<a class="card pc" href="/urunler/{p['slug']}/" style="text-decoration:none;color:inherit"><div class="ph{' ct' if p['slug'] in ('nemo','whale') else ''}">{img('p-' + p['slug'], p['name'] + ' su yapıcı', sizes='(max-width:520px) 100vw, (max-width:900px) 50vw, 380px')}</div>
+<div class="bd"><span class="pill">{p['cap']}</span><h3>{p['name']}</h3><p>{p['short']}</p><span class="more" style="color:var(--blue);font-weight:700">İncele →</span></div></a>"""
         for p in PRODUCTS
     )
+    wave = '<svg class="wave" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true"><path fill="#fff" d="M0 40c160 26 320 30 480 14S800 6 960 14s320 34 480 26v30H0z"/></svg>'
 
     # Home
-    home = f"""<section class="hero"><div class="wrap g"><div>
+    home = f"""<section class="hero"><div class="bg">{img('hero-bg', '', eager=True, sizes='100vw')}</div>
+<div class="wrap"><div class="in"><span class="eyebrow" style="color:var(--cyan)">Tekne · Yat · Gulet · Gemi</span>
 <h1>Denizin ortasında, sessizce kendi içme suyunuz</h1>
 <p class="lead">FSM su yapıcılar deniz suyunu saatte 50 litreden 1.500 litreye kadar içme suyuna çevirir. Sessiz çalışır, kendini yıkar, sizi marinaya bağlamaz.</p>
-<p class="slogan">Çölde su yok. Dağ başında su yok. Deniz ortasında içme suyu yok.<br><strong>Ama FSM var.</strong></p>
-<div class="cta">{quote_btn()}<a class="btn alt" href="/hangi-su-yapici/">Hangi model bana uygun?</a></div></div>
-<div>{img('hero', 'FSM su yapıcı kontrol paneli ve basınç göstergeleri', big=1200, eager=True)}</div></div></section>
-<section><div class="wrap"><h2>Neden FSM?</h2><div class="cards">
-<div class="card"><h3>Sessiz</h3><p>Pompalar ve kasa ayrı titreşim takozlarına oturur. Motor sustuğunda koyun sesini duyarsınız, su yapıcıyı değil.</p></div>
-<div class="card"><h3>Sorunsuz</h3><p>Tek tuşla çalışır, durduğunda kendini tatlı suyla yıkar. Basınç sensörleri cihazı kendiliğinden korur.</p></div>
-<div class="card"><h3>İtalyan kalbi</h3><p>Annovi Reverberi ve Tellarini pompalar, FilmTec membran, Gewiss panel. Türkiye'de üretilir, 3 yıl garantilidir.</p></div>
-<div class="card"><h3>Yakında servis</h3><p>Bodrum'dan Kıbrıs'a, İstanbul'dan Karadeniz'e kurulum, kışlama ve bakım.</p></div></div></div></section>
-<section class="tint"><div class="wrap"><h2>Modeller</h2><p class="lead">Her teknenin ihtiyacı farklı. Fiyatı teknenize göre hazırlıyoruz.</p><div class="cards">{cards}</div></div></section>
-<section><div class="wrap grid2"><div>{img('yat-sirena', 'FSM su yapıcı kurulu motoryat', big=1200)}</div><div>
-<h2>Bodrum'dan Kıbrıs'a yüzlerce tekne</h2><p>Bodrum, Marmaris, Göcek, Tuzla ve Kıbrıs'ta yatlara, guletlere, katamaranlara ve balıkçı teknelerine FSM su yapıcı kurduk. Kaptanların bizi en çok anlattığı cümle: <em>"Kurduk, unuttuk."</em></p>
-<ul class="ticks"><li>Atölyede test edilip teslim edilir</li><li>Kurulum, devreye alma ve kullanım eğitimi</li><li>Diğer markalara da bakım ve onarım</li></ul>
-<div class="cta"><a class="btn alt" href="/bolgeler/">Bölgemde servis var mı?</a></div></div></div></section>
-<section class="tint"><div class="wrap"><h2>Sık sorulanlar</h2>{''.join(f'<details><summary>{escape(q)}</summary><p>{escape(a)}</p></details>' for q, a in FAQ[:4])}
-<p><a href="/sss/">Tüm sorular →</a></p></div></section>"""
+<p class="slogan">Çölde su yok. Dağ başında su yok. Deniz ortasında içme suyu yok. <b>Ama FSM var.</b></p>
+<div class="cta">{quote_btn()}<a class="btn ghost" href="/hangi-su-yapici/">Hangi model bana uygun?</a></div></div></div>{wave}</section>
+<div class="wrap stats"><div class="g">
+<div class="s"><b>50–1.500</b><span>litre/saat kapasite</span></div>
+<div class="s"><b>%99+</b><span>tuz giderimi</span></div>
+<div class="s"><b>3 yıl</b><span>mekanik garanti</span></div>
+<div class="s"><b>İtalyan</b><span>pompa ve bileşenler</span></div></div></div>
+<section><div class="wrap"><div class="center"><span class="eyebrow">Neden FSM</span><h2>Huzurunuzu bozmayan su yapıcı</h2>
+<p class="lead">Tekneyi zaten aldınız. Eksik olan; sessiz, sorunsuz ve hep hazır bir içme suyu kaynağı.</p></div>
+<div class="cards" style="margin-top:36px">
+<div class="card">{icon('quiet')}<h3>Sessiz</h3><p>Pompalar ve kasa ayrı titreşim takozlarına oturur. Motor sustuğunda koyun sesini duyarsınız, su yapıcıyı değil.</p></div>
+<div class="card">{icon('auto')}<h3>Sorunsuz</h3><p>Tek tuşla çalışır, durduğunda kendini tatlı suyla yıkar. Basınç sensörleri cihazı kendiliğinden korur.</p></div>
+<div class="card">{icon('italy')}<h3>İtalyan kalbi</h3><p>Annovi Reverberi ve Tellarini pompalar, FilmTec membran, Gewiss panel. Türkiye'de üretilir.</p></div>
+<div class="card">{icon('service')}<h3>Yakında servis</h3><p>Bodrum'dan Kıbrıs'a, İstanbul'dan Karadeniz'e kurulum, kışlama ve bakım.</p></div></div></div></section>
+<section class="tint"><div class="wrap"><div class="center"><span class="eyebrow">Modeller</span><h2>Her tekneye bir FSM</h2><p class="lead">Küçük yelkenliden gemiye, beş seri. Fiyatı teknenize göre hazırlıyoruz.</p></div>
+<div class="cards five" style="margin-top:36px">{cards}</div><div class="cta" style="justify-content:center"><a class="btn alt" href="/urunler/">Tüm modeller ve kapasite tablosu</a></div></div></section>
+<section class="dark"><div class="wrap grid2"><div><span class="eyebrow">Nasıl çalışır</span><h2>55 bar basınç, tek bir membran, tertemiz su</h2>
+<p class="lead">Deniz suyu filtrelenir, İtalyan pompayla yüksek basınca çıkar ve membrandan geçer. Tuz denize döner, içme suyu tankınıza gider. Durduğunda sistem kendini tatlı suyla yıkar.</p>
+<div class="cta"><a class="btn ghost" href="/rehber/su-yapici-nedir/">Adım adım oku</a></div></div>
+<div class="vid"><video muted loop playsinline preload="none" poster="/img/basinc-poster.webp" width="960" height="540" aria-label="FSM su yapıcının basınç göstergesi çalışırken" data-src="/img/basinc.mp4"></video></div></div></section>
+<section><div class="wrap"><div class="steps">
+<div class="step"><h3>Filtrele</h3><p>20 ve 5 mikron ön filtreler kumu ve partikülleri tutar.</p></div>
+<div class="step"><h3>Basınçla</h3><p>Annovi Reverberi pompa suyu 55-60 bara çıkarır.</p></div>
+<div class="step"><h3>Arıt</h3><p>FilmTec membran tuzun %99'undan fazlasını ayırır.</p></div>
+<div class="step"><h3>Yıka</h3><p>Her durdurmada otomatik ters yıkama; içeride tuzlu su kalmaz.</p></div></div></div></section>
+<section class="tint"><div class="wrap"><div class="center"><span class="eyebrow">Sahadan</span><h2>Teknelerde ve atölyemizde FSM</h2></div>
+<div class="gal" style="margin-top:36px">
+<figure class="w t">{img('g-yat', 'FSM su yapıcı kurulu motoryat, marinada', sizes='(max-width:520px) 100vw, 50vw')}<figcaption>Motoryat, İstanbul</figcaption></figure>
+<figure>{img('g-panel', 'Tekne makine dairesinde çalışan FSM paneli', sizes='(max-width:520px) 100vw, 25vw')}<figcaption>Makine dairesinde FSM</figcaption></figure>
+<figure class="t">{img('g-tektus', 'FSM su yapıcının start stop butonu ve basınç göstergesi', sizes='(max-width:520px) 100vw, 25vw')}<figcaption>Tek tuşla çalıştırma</figcaption></figure>
+<figure>{img('g-membran', 'Yüksek kapasiteli FSM sisteminin pompa ve membran grubu', sizes='(max-width:520px) 100vw, 25vw')}<figcaption>Yüksek kapasiteli sistem</figcaption></figure>
+<figure class="w">{img('g-pompa', 'Atölyede test edilen FSM yüksek basınç pompası', sizes='(max-width:520px) 100vw, 50vw')}<figcaption>Her cihaz atölyede test edilir</figcaption></figure>
+<figure>{img('g-sirena', 'FSM su yapıcı kurulu Sirena motoryatı', sizes='(max-width:520px) 100vw, 25vw')}<figcaption>Sirena, motoryat</figcaption></figure>
+<figure>{img('g-urun', 'Teslime hazır FSM su yapıcı', sizes='(max-width:520px) 100vw, 25vw')}<figcaption>Teslime hazır</figcaption></figure>
+</div></div></section>
+<section class="dark"><div class="wrap grid2"><div><p class="quote">“Kurduk, <em>unuttuk.</em> Gece demirdeyken çalıştığını bile duymuyoruz.”</p>
+<p style="margin-top:14px;color:#9fb6d3">Bodrum'daki kaptanlarımızdan</p></div>
+<div><h3>Referanslarımızdan</h3><div class="refs" style="margin-top:12px">{''.join(f'<span style="background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.2)">{x}</span>' for x in REFERENCES[:8])}</div>
+<div class="cta"><a class="btn ghost" href="/bolgeler/">Bölgemde servis var mı?</a></div></div></div></section>
+<section><div class="wrap" style="max-width:860px"><div class="center"><span class="eyebrow">SSS</span><h2>Sık sorulanlar</h2></div>{''.join(f'<details><summary>{escape(q)}</summary><p>{escape(a)}</p></details>' for q, a in FAQ[:4])}
+<p class="center"><a href="/sss/">Tüm sorular →</a></p></div></section>
+<section class="tight"><div class="wrap"><div class="band"><div><h2>Tekneniz için doğru su yapıcıyı birlikte seçelim</h2><p>Tekne boyunu ve kişi sayısını yazın, aynı gün size özel teklif gönderelim.</p></div>{quote_btn()}</div></div></section>
+<script>(function(){{var v=document.querySelector('video[data-src]');if(!v)return;var go=function(){{v.src=v.dataset.src;v.play().catch(function(){{}})}};
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;if('IntersectionObserver'in window){{var o=new IntersectionObserver(function(e){{if(e[0].isIntersecting){{go();o.disconnect()}}}});o.observe(v)}}}})();</script>"""
     page(
         "/",
         "Tekne Su Yapıcı ve Watermaker | Sessiz Deniz Suyu Arıtma | FSM",
@@ -482,7 +567,7 @@ def build():
     )
     body = f"""<section><div class="wrap"><h1>FSM su yapıcı modelleri</h1>
 <p class="lead">Beş seri, 50 L/saatten 1.500 L/saate kadar kapasite. Tüm modeller aynı İtalyan bileşenlerle üretilir.</p>
-<div class="cards">{cards}</div></div></section>
+<div class="cards five" style="margin-top:30px">{cards}</div></div></section>
 <section class="tint"><div class="wrap"><h2>Kapasite tablosu</h2><div class="tbl"><table><thead><tr><th>Model</th><th>Kapasite</th><th>Enerji</th><th>Uygun tekne</th></tr></thead><tbody>{rows}</tbody></table></div>
 <p class="note">Fiyatlar tekneye, enerji tipine ve montaja göre değiştiği için teklifle verilir.</p><div class="cta">{quote_btn()}</div></div></section>
 <section><div class="wrap"><h2>Tüm modellerde ortak özellikler</h2><ul class="ticks">{''.join(f'<li>{x}</li>' for x in COMMON_FEATURES)}</ul>
@@ -509,17 +594,19 @@ def build():
     )
 
     for p in PRODUCTS:
-        body = f"""<section><div class="wrap grid2"><div>{img(p['img'], p['name'] + ' su yapıcı teknik görünüş', big=BIG[p['img']], eager=True)}</div><div>
-<h1>{p['name']} su yapıcı</h1><p class="lead">{p['short']}</p><p>{p['body']}</p>
+        body = f"""<section class="ph-hero"><div class="wrap grid2"><div class="rounded">{img('p-' + p['slug'], p['name'] + ' su yapıcı', eager=True)}</div><div>
+<span class="eyebrow">FSM su yapıcı</span><h1>{p['name']}</h1><p class="lead">{p['short']}</p><p>{p['body']}</p>
 <div class="tbl"><table><tbody><tr><th>Kapasite</th><td>{p['cap']}</td></tr><tr><th>Enerji</th><td>{p['power']}</td></tr><tr><th>Uygun tekne</th><td>{p['fit']}</td></tr><tr><th>Garanti</th><td>Mekanik aksamda 3 yıl</td></tr></tbody></table></div>
 <div class="cta">{quote_btn(p['slug'])}<a class="btn alt" href="/hangi-su-yapici/">Kapasite hesapla</a></div></div></div></section>
-<section class="tint"><div class="wrap"><h2>Teknik donanım</h2><ul class="ticks">{''.join(f'<li>{x}</li>' for x in COMMON_FEATURES)}</ul></div></section>"""
+<section><div class="wrap grid2"><div><span class="eyebrow">Teknik donanım</span><h2>Her parçası denize göre seçildi</h2><ul class="ticks">{''.join(f'<li>{x}</li>' for x in COMMON_FEATURES)}</ul></div>
+<div class="card">{img(p['img'], p['name'] + ' teknik çizim ve ölçüler')}<p class="note" style="margin:10px 0 0">Teknik çizim ve ölçüler (mm). Ölçüler kapasiteye göre değişebilir.</p></div></div></section>
+<section class="tight"><div class="wrap"><div class="band"><div><h2>{p['name']} için teklif alın</h2><p>Teknenizin bilgilerini yazın, aynı gün size özel teklif gönderelim.</p></div>{quote_btn(p['slug'])}</div></div></section>"""
         schema = {
             "@context": "https://schema.org",
             "@type": "Product",
             "name": p["name"] + " su yapıcı (watermaker)",
             "brand": {"@type": "Brand", "name": "FSM Watermakers"},
-            "image": f"{SITE}/img/{p['img']}-640.webp",
+            "image": f"{SITE}/img/p-{p['slug']}-1200.webp",
             "description": p["body"],
             "category": "Su yapıcı / Watermaker",
             "additionalProperty": [
@@ -576,7 +663,7 @@ r.textContent='Günlük ihtiyaç yaklaşık '+d+' litre. Saatte en az '+need+' l
 <label>Bulunduğu yer / marina<input name="yer" placeholder="Örn. Yalıkavak Marina"></label>
 <label>Notunuz<textarea name="not"></textarea></label>
 <div class="cta"><button class="btn wa" type="submit" name="via" value="wa">WhatsApp ile gönder</button><button class="btn alt" type="submit" name="via" value="mail">E-posta ile gönder</button></div></form></div>
-<div>{img('montaj-tekne', 'Teknede kurulu FSM su yapıcı', big=1200)}<p class="note">Telefon: <a href="tel:{BIZ['phone']}">{BIZ['phone_display']}</a></p></div></div></section>
+<div><div class="rounded">{img('g-panel', 'Teknede kurulu FSM su yapıcı paneli')}</div><p class="note">Telefon: <a href="tel:{BIZ['phone']}">{BIZ['phone_display']}</a></p></div></div></section>
 <script>(function(){{var f=document.getElementById('q'),p=new URLSearchParams(location.search).get('model');if(p)f.model.value=p;var via='wa';
 f.querySelectorAll('button').forEach(function(b){{b.addEventListener('click',function(){{via=b.value}})}});
 f.addEventListener('submit',function(e){{e.preventDefault();var d=new FormData(f),t='Teklif talebi\\n';
@@ -611,7 +698,7 @@ location.href=via==='wa'?'https://wa.me/{BIZ['whatsapp']}?text='+encodeURICompon
 <p class="lead">FSM ve diğer markaların su yapıcılarına kurulum, bakım, onarım ve membran değişimi.</p>
 <ul class="ticks"><li>Kurulum ve devreye alma</li><li>Periyodik bakım, filtre değişimi</li><li>Membran değişimi ve kimyasal temizlik</li><li>Kışlama ve sezon açılışı</li><li>Idromar, Tecnicomar, AES, Voyager ve diğer markalara servis</li><li>Pompa, sensör ve panel onarımı</li></ul>
 <div class="cta"><a class="btn wa" href="https://wa.me/{BIZ['whatsapp']}?text={escape('Merhaba, su yapıcım için servis talebim var.')}">Servis talebi</a><a class="btn alt" href="/rehber/membran-degisimi-ve-kislama/">Bakım rehberi</a></div></div>
-<div>{img('atolye', 'FSM atölyesinde test edilen su yapıcı', big=1200)}</div></div></section>"""
+<div class="rounded">{img('g-pompa', 'FSM atölyesinde test edilen su yapıcı')}</div></div></section>"""
     page(
         "/servis-bakim/",
         "Su Yapıcı Servisi, Bakım ve Membran Değişimi | FSM",
@@ -644,7 +731,7 @@ location.href=via==='wa'?'https://wa.me/{BIZ['whatsapp']}?text='+encodeURICompon
 <p class="lead">{r['text']}</p><h2>Hizmet verdiğimiz yerler</h2><p>{r['marinas']}</p>
 <ul class="ticks"><li>Yeni su yapıcı satışı ve kurulum</li><li>Bakım, kışlama ve membran değişimi</li><li>Diğer marka cihazlara servis</li></ul>
 <div class="cta">{quote_btn()}<a class="btn wa" href="https://wa.me/{BIZ['whatsapp']}?text={escape('Merhaba, ' + r['name'] + ' bölgesindeyim, su yapıcı hakkında bilgi almak istiyorum.')}">WhatsApp</a></div></div>
-<div>{img('yat-sirena' if r['slug'] in ('bodrum', 'gocek-fethiye', 'marmaris') else 'montaj-tekne', r['name'] + ' bölgesinde FSM su yapıcı kurulumu', big=1200)}</div></div></section>
+<div><div class="rounded">{img('g-yat' if r['slug'] in ('bodrum', 'gocek-fethiye', 'marmaris', 'kibris') else 'g-panel', r['name'] + ' bölgesinde FSM su yapıcı kurulumu')}</div></div></div></section>
 <section class="tint"><div class="wrap"><h2>{r['name']} için önerilen modeller</h2><div class="cards">{cards}</div></div></section>"""
         page(
             f"/bolgeler/{r['slug']}/",
@@ -723,9 +810,9 @@ location.href=via==='wa'?'https://wa.me/{BIZ['whatsapp']}?text='+encodeURICompon
     body = f"""<section><div class="wrap grid2"><div><h1>Hakkımızda</h1>
 <p class="lead">FSM Watermakers, İstanbul Ümraniye'de tekne ve yatlar için su yapıcı üreten bir denizcilik firmasıdır.</p>
 <p>Cihazlarımızı Türkiye'de, İtalyan pompa ve bileşenlerle üretiyoruz. Küçük yelkenliler için 12 V modellerden gemiler ve kıyı tesisleri için günde 5 ton kapasiteli sistemlere kadar geniş bir yelpazede çalışıyoruz. Amacımız basit: denizdeki huzurunuzu bozmayan, sessiz ve sorunsuz bir su yapıcı.</p>
-<h2>Referanslarımızdan bazıları</h2><ul class="ticks">{''.join(f'<li>{x}</li>' for x in REFERENCES)}</ul>
+<h2>Referanslarımızdan bazıları</h2><div class="refs">{''.join(f'<span>{x}</span>' for x in REFERENCES)}</div>
 <h2>İş ortaklarımız</h2><ul class="ticks">{''.join(f'<li>{x}</li>' for x in PARTNERS)}</ul></div>
-<div>{img('atolye', 'FSM atölyesi', big=1200)}{img('pompa', 'Annovi Reverberi yüksek basınç pompası')}</div></div></section>"""
+<div style="display:grid;gap:14px"><div class="rounded">{img('g-membran', 'FSM atölyesinde yüksek kapasiteli sistem')}</div><div class="rounded">{img('g-tektus', 'FSM start stop butonu ve basınç göstergesi')}</div></div></div></section>"""
     page(
         "/hakkimizda/",
         "Hakkımızda ve Referanslar | FSM Watermakers",

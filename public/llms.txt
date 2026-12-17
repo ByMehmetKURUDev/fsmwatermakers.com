@@ -7,7 +7,7 @@
 - [FSM Shark](https://fsmwatermakers.com/urunler/shark/): 150 L/saat, 230 V, 1,9 kW. En çok tercih edilen model; ultra sessiz sürümü de var.
 - [FSM Octopus](https://fsmwatermakers.com/urunler/octopus/): 100-140 L/saat, 230 V. Modüler yapı: pompa, membran ve panel ayrı yerlere kurulur.
 - [FSM Whale](https://fsmwatermakers.com/urunler/whale/): 180-500 L/saat, 230 V. Yüksek kapasite, uzun membran gövdeli güçlü seri.
-- [FSM Poseidon](https://fsmwatermakers.com/urunler/poseidon/): Tek veya çift uzun membran, 230 V / 380 V. Tek ve çift membran seçenekli, profesyonel kullanım serisi.
+- [FSM Poseidon](https://fsmwatermakers.com/urunler/poseidon/): Tek / çift membran, 230 V / 380 V. Tek ve çift membran seçenekli, profesyonel kullanım serisi.
 - Kapasite aralığı: 50 L/saat (12 V DC) ile 1.500 L/saat (380 V) arası; kara tesisleri 2-5 ton/gün.
 
 ## Bölgeler
