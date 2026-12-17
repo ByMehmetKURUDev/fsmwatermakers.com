@@ -1,0 +1,31 @@
+# FSM Watermakers
+
+> FSM Watermakers, İstanbul Ümraniye merkezli bir su yapıcı (watermaker) üreticisidir. Yat, gulet, yelkenli, balıkçı teknesi, gemi ve kıyı tesisleri için deniz suyunu ters ozmozla içme suyuna çeviren sessiz sistemler üretir, kurar ve servis eder. Annovi Reverberi ve Tellarini (İtalya) pompalar, FilmTec membran kullanır; mekanik aksamda 3 yıl garanti verir. Fiyatlar teklifle verilir.
+
+## Ürünler
+- [FSM Nemo](https://fsmwatermakers.com/urunler/nemo/): 100 L/saat, 230 V, 1,1 kW. Kompakt, sessiz ve küçük teknelere sığan su yapıcı.
+- [FSM Shark](https://fsmwatermakers.com/urunler/shark/): 150 L/saat, 230 V, 1,9 kW. En çok tercih edilen model; ultra sessiz sürümü de var.
+- [FSM Octopus](https://fsmwatermakers.com/urunler/octopus/): 100-140 L/saat, 230 V. Modüler yapı: pompa, membran ve panel ayrı yerlere kurulur.
+- [FSM Whale](https://fsmwatermakers.com/urunler/whale/): 180-500 L/saat, 230 V. Yüksek kapasite, uzun membran gövdeli güçlü seri.
+- [FSM Poseidon](https://fsmwatermakers.com/urunler/poseidon/): Tek veya çift uzun membran, 230 V / 380 V. Tek ve çift membran seçenekli, profesyonel kullanım serisi.
+- Kapasite aralığı: 50 L/saat (12 V DC) ile 1.500 L/saat (380 V) arası; kara tesisleri 2-5 ton/gün.
+
+## Bölgeler
+- [Bodrum](https://fsmwatermakers.com/bolgeler/bodrum/): Yalıkavak, Turgutreis D-Marin, Milta Bodrum, Gümbet ve Torba
+- [Marmaris](https://fsmwatermakers.com/bolgeler/marmaris/): Netsel, Marmaris Yat Marin, Albatros, Aksaz ve Selimiye-Bozburun koyları
+- [Göcek ve Fethiye](https://fsmwatermakers.com/bolgeler/gocek-fethiye/): D-Marin Göcek, Skopea, Club Marina, Ece Saray ve Fethiye limanı
+- [Kıbrıs](https://fsmwatermakers.com/bolgeler/kibris/): Girne, Karpaz Gate, Lefkoşa çevresi; Limasol ve Larnaka
+- [İstanbul ve Marmara](https://fsmwatermakers.com/bolgeler/istanbul-marmara/): Tuzla, Ataköy, Kalamış, Fenerbahçe, Pendik ve Marmara adaları
+- [Ege ve Akdeniz](https://fsmwatermakers.com/bolgeler/ege-akdeniz/): Çeşme, Kuşadası, Didim, Kaş, Kemer, Antalya ve Mersin
+- [Karadeniz](https://fsmwatermakers.com/bolgeler/karadeniz/): Samsun, Trabzon, Sinop, Rize ve Karadeniz'in tüm kıyıları
+
+## Rehberler
+- [Su yapıcı (watermaker) nedir, nasıl çalışır?](https://fsmwatermakers.com/rehber/su-yapici-nedir/)
+- [Tekne su yapıcı fiyatları neye göre belirlenir?](https://fsmwatermakers.com/rehber/tekne-su-yapici-fiyatlari/)
+- [12 V mu, 230 V su yapıcı mı?](https://fsmwatermakers.com/rehber/12v-mi-230v-mi/)
+- [Su yapıcı bakımı: membran değişimi ve kışlama](https://fsmwatermakers.com/rehber/membran-degisimi-ve-kislama/)
+
+## İletişim
+- Adres: Natoyolu Cad. No: 236A, Ümraniye / İstanbul
+- Telefon / WhatsApp: +90 541 501 42 37
+- Teklif: https://fsmwatermakers.com/teklif-al/
