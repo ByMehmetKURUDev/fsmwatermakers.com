@@ -14,3 +14,7 @@ FSM Watermakers'ın resmi sitesi. Saf statik HTML, harici bağımlılık yok.
 ## İçerik güncelleme
 
 Ürün, bölge, SSS ve rehber metinleri `build.py` en üstündeki listelerde durur. Metni değiştirip `python3 build.py` çalıştırın.
+
+## Yayın
+
+Cloudflare Pages, `site-v1` branch'ine gelen her gönderimi otomatik yayınlar.
