@@ -554,13 +554,13 @@ def quote_btn(model=""):
 def build():
     os.makedirs(OUT, exist_ok=True)
     cards = "".join(
-        f"""<a class="card pc" href="/urunler/{p['slug']}/" style="text-decoration:none;color:inherit"><div class="ph ct">{img(photo(p), p['name'] + ' su yapıcı', sizes='(max-width:520px) 100vw, (max-width:900px) 50vw, 380px')}</div>
+        f"""<a class="card pc" href="/urunler/{p['slug']}/" style="text-decoration:none;color:inherit"><div class="ph{' ct' if p['slug'] in ('nemo','whale') or photo(p).endswith('-beyaz') else ''}">{img(photo(p), p['name'] + ' su yapıcı', sizes='(max-width:520px) 100vw, (max-width:900px) 50vw, 380px')}</div>
 <div class="bd"><span class="pill">{p['cap']}</span><h3>{p['name']}</h3><p>{p['short']}</p><span class="more" style="color:var(--blue);font-weight:700">İncele →</span></div></a>"""
         for p in PRODUCTS
     )
     wave = '<svg class="wave" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"><path fill="#9cc4ff" opacity=".55" d="M0 78c210 34 420 26 640-6s470-62 800-60v108H0z"/><path fill="#3f80ee" opacity=".7" d="M0 92c240 26 470 14 700-12s470-46 740-36v76H0z"/><path fill="#fff" d="M0 104c260 14 500 4 740-16s470-28 700-14v46H0z"/></svg>'
     six = "".join(
-        f"""<a class="card" href="/urunler/{p['slug']}/"><div class="ph ct">{img(photo(p), p['name'] + ' su yapıcı', sizes='(max-width:520px) 50vw, (max-width:1180px) 33vw, 190px')}</div><h3>{p['name']}</h3><span class="k">{p['cap']}</span><p>{p['short']}</p><span class="more">İncele →</span></a>"""
+        f"""<a class="card" href="/urunler/{p['slug']}/"><div class="ph{' ct' if p['slug'] in ('nemo','whale') or photo(p).endswith('-beyaz') else ''}">{img(photo(p), p['name'] + ' su yapıcı', sizes='(max-width:520px) 50vw, (max-width:1180px) 33vw, 190px')}</div><h3>{p['name']}</h3><span class="k">{p['cap']}</span><p>{p['short']}</p><span class="more">İncele →</span></a>"""
         for p in PRODUCTS
     ) + f"""<a class="card" href="/servis-bakim/"><div class="ph">{ICONS['service']}</div><h3>Servis ve bakım</h3><span class="k">Kurulum, kışlama</span><p>Montaj, filtre ve membran değişimi, sezon öncesi bakım.</p><span class="more">İncele →</span></a>"""
 
