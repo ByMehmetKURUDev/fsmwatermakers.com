@@ -2,21 +2,25 @@
 
 FSM Watermakers'ın resmi sitesi. Saf statik HTML, harici bağımlılık yok.
 
+**Copyright (c) 2026 Mehmet KURU Dev. Tüm hakları saklıdır.** Kod ve tema izinsiz kopyalanamaz ve kullanılamaz. Ayrıntı: [LICENSE](LICENSE)
+
 - `build.py`: Tüm sayfaları, sitemap, robots.txt, llms.txt ve şema verilerini `public/` içine üretir (`python3 build.py`).
-- `versiyon2.py`: İkinci tasarım (koyu). `/versiyon2/` altında yayınlanır, arama motorlarına kapalıdır (noindex). `build.py` bunu da çalıştırır.
-- `versiyon3.py`: Üçüncü tasarım (beyaz, büyük başlıklı). `/versiyon3/` altında yayınlanır, noindex. İçeriği `versiyon2.py` dosyasından alır.
-- `public/`: Yayınlanan site. Görseller `public/img/` içinde WebP olarak durur.
+- `public/`: Yayınlanan site. Görseller `public/img/` içinde durur.
 
 ## Cloudflare Pages ayarı
 
 - Framework: None
-- Build command: `python3 build.py` (veya boş bırakın, `public/` zaten hazır)
+- Build command: boş (`public/` hazır gelir)
 - Build output directory: `public`
 
 ## İçerik güncelleme
 
-Ürün, bölge, SSS ve rehber metinleri `build.py` en üstündeki listelerde durur; `versiyon2.py` kendi kopyasını taşır, iki dosyayı birlikte güncelleyin. Metni değiştirip `python3 build.py` çalıştırın.
+Ürün, bölge, SSS ve rehber metinleri `build.py` içindeki listelerde durur. Metni değiştirip `python3 build.py` çalıştırın. `/img` ve `/fonts` bir yıl önbellekte kalır; değişen dosyaya yeni ad verin.
 
 ## Yayın
 
 Cloudflare Pages, `site-v1` branch'ine gelen her gönderimi otomatik yayınlar.
+
+## Eski tasarımlar
+
+Versiyon 1, 2 ve 3 birlikte `62a5923` numaralı gönderimde (commit) durur: `git checkout 62a5923`.

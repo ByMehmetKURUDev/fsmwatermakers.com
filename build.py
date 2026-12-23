@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""Static site generator for fsmwatermakers.com.
+# Copyright (c) 2026 Mehmet KURU Dev. Tüm hakları saklıdır / All rights reserved.
+# İzinsiz kopyalanamaz, dağıtılamaz, başka sitede kullanılamaz. Ayrıntı: LICENSE
+"""Static site generator of fsmwatermakers.com (Python standard library only).
 
-Run `python3 build.py` to regenerate everything in public/ except public/img.
-No dependencies beyond the Python standard library. Cloudflare Pages serves
-public/ as-is (build command: none or `python3 build.py`, output: public).
+`python3 build.py` writes every page, sitemap.xml, robots.txt, llms.txt and the
+Cloudflare Pages files to public/. All texts are in the lists below.
 """
 
 import json
 import os
+import re
 from datetime import date
 from html import escape
 
@@ -27,130 +29,89 @@ BIZ = {
     "country": "TR",
 }
 
-CSS = """
-:root{--navy:#04122f;--navy2:#0a2354;--blue:#0b45c4;--cyan:#7db4ff;--sky:#f1f6ff;--pale:#e3edff;--sea:#0b45c4;--red:#d3261c;--ink:#14202e;--mute:#4d5b70;--line:#dbe4f2;--bg:#fff;--r:14px;--sh:0 1px 2px rgba(4,18,47,.05),0 6px 20px rgba(4,18,47,.06)}
-*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
-body{margin:0;font:17px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
-img,video{max-width:100%;height:auto;display:block}a{color:var(--blue)}
-.wrap{max-width:1180px;margin:0 auto;padding:0 22px}
-.skip{position:absolute;left:-999px}.skip:focus{left:10px;top:10px;background:#fff;padding:8px;z-index:20}
-@media(max-width:520px){.tb{font-size:12px!important}.tb svg{display:none}.tb span,.tb a{white-space:nowrap}}
-.tb{background:var(--navy);color:#dfe8f7;font-size:14px}.tb .wrap{display:flex;justify-content:space-between;gap:20px;padding-top:9px;padding-bottom:9px}
-.tb span,.tb a{display:inline-flex;align-items:center;gap:8px;color:inherit;text-decoration:none}.tb a:hover{text-decoration:underline}
-.tb svg,.btn svg,.li svg,footer svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
-.hd{display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:78px}
-.hd img{width:170px;height:auto}
-nav ul{display:flex;flex-wrap:wrap;gap:4px 22px;list-style:none;margin:0;padding:0}
-nav a{display:block;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;padding:8px 0;border-bottom:2px solid transparent}nav a:hover,nav a[aria-current]{color:var(--blue);border-color:var(--blue)}
-.mb{display:none;background:none;border:1px solid var(--line);border-radius:10px;width:46px;height:46px;padding:11px;color:var(--navy)}.mb svg{width:22px;height:22px;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;background:var(--blue);color:#fff;font-weight:700;padding:13px 24px;border-radius:10px;text-decoration:none;border:2px solid var(--blue);cursor:pointer;font-size:16px;line-height:1.35;transition:background .15s,border-color .15s}
-.btn:hover{background:#08359a;border-color:#08359a}
-.btn.nv{background:var(--navy);border-color:var(--navy);white-space:nowrap}.btn.nv:hover{background:var(--navy2)}
-.btn.alt{background:#fff;color:var(--blue)}.btn.alt:hover{background:var(--sky)}
-.btn.wh{background:#fff;color:var(--navy);border-color:#fff}.btn.wh:hover{background:var(--pale)}
-.btn.red{background:var(--red);border-color:var(--red)}.btn.red:hover{background:#ad1c14}
-.btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.6)}
-.btn.wa{background:#0b6b38;border-color:#0b6b38}
-:focus-visible{outline:3px solid #ffb020;outline-offset:2px}
-h1{font-size:clamp(34px,5.2vw,60px);line-height:1.08;letter-spacing:-.025em;color:var(--navy);margin:0 0 18px}
-h2{font-size:clamp(27px,3.4vw,40px);line-height:1.15;letter-spacing:-.02em;color:var(--navy);margin:0 0 14px}
-h3{font-size:20px;color:var(--navy);margin:0 0 8px;letter-spacing:-.01em}
-.eyebrow{display:block;font-size:15px;font-weight:700;color:var(--sea);margin-bottom:10px}
-.lead{font-size:19px;color:var(--mute);max-width:62ch}
-.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
-section{padding:72px 0}section.tint{background:var(--sky)}section.tight{padding:48px 0}
-.center{text-align:center}.center .lead{margin-left:auto;margin-right:auto}
-.ul:after{content:"";display:block;width:56px;height:4px;border-radius:2px;background:var(--blue);margin:14px auto 0}
-.hero{position:relative;background:linear-gradient(180deg,#f6f9ff,#eaf2ff);overflow:hidden;padding:0}
-.hero .pic{position:absolute;top:0;right:0;bottom:0;width:56%}.hero .pic img{width:100%;height:100%;object-fit:cover;object-position:60% 40%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 38%);mask-image:linear-gradient(90deg,transparent,#000 38%)}
-.hero .in{position:relative;z-index:3;padding:64px 0 168px;max-width:590px}
-.hero h1{font-size:clamp(36px,4.7vw,58px);font-weight:800;text-wrap:balance}.hero h1 em{font-style:normal;color:var(--blue)}
-.hero .sub{font-size:20px;font-weight:600;color:var(--navy);margin:0 0 10px}.hero .lead{font-size:17px;margin:0;color:#3f4d62}
-.pts{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:34px 0 0;padding:0;list-style:none}.pts li{font-size:14px;line-height:1.4;color:var(--mute)}.pts b{display:block;color:var(--navy);font-size:15px}
-.pts svg{width:30px;height:30px;stroke:var(--blue);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;margin-bottom:6px;display:block}
-.wave{position:absolute;left:0;right:0;bottom:-1px;z-index:2;width:100%;height:120px}
-.call{position:absolute;z-index:4;right:22px;bottom:118px;background:#fff;border-radius:16px;box-shadow:0 14px 40px rgba(4,18,47,.2);padding:18px 24px 18px 20px;display:flex;gap:16px;align-items:center;text-decoration:none;color:var(--navy)}
-.call i{width:54px;height:54px;border-radius:50%;background:var(--red);display:grid;place-items:center;flex:none}.call i svg{width:26px;height:26px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linejoin:round}
-.call span{display:block;line-height:1.35}.call .a{color:var(--red);font-weight:700;font-size:14px}.call .b{font-weight:700}.call .c{color:var(--red);font-weight:800;font-size:25px;letter-spacing:-.01em;white-space:nowrap}.call .d{font-size:14px;color:var(--mute)}
-.bb{position:relative;z-index:5;margin-top:-62px}.bb>div{background:var(--blue);color:#fff;border-radius:18px;padding:30px 36px;display:grid;grid-template-columns:1.25fr 1.5fr auto;gap:34px;align-items:center}
-.bb h2{color:#fff;font-size:clamp(23px,2.4vw,30px);margin:0 0 4px}.bb p{margin:0;color:#dce8ff}
-.bb .m{border-left:2px dashed rgba(255,255,255,.45);padding-left:34px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
-.li{display:flex;gap:12px;align-items:flex-start;line-height:1.45;font-size:15px}.li svg{width:28px;height:28px;stroke-width:1.6}.li b{display:block;font-size:16px}
-.six{grid-template-columns:repeat(6,1fr)!important;gap:16px!important}.six .card{padding:0 0 20px;text-align:center;box-shadow:none;display:flex;flex-direction:column;align-items:center;text-decoration:none;color:inherit;overflow:hidden}.six .card:hover{border-color:var(--blue)}
-.six .ph{width:100%;aspect-ratio:4/3;background:#fff;display:grid;place-items:center;overflow:hidden}.six .ph img{width:100%;height:100%;object-fit:cover}.six .ph.ct img{object-fit:contain;padding:10px}
-.six .ph svg{width:74px;height:74px;padding:18px;border-radius:50%;background:var(--pale);stroke:var(--blue);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-.six h3{font-size:18px;margin:16px 12px 2px}.six .k{font-weight:700;font-size:14px;color:var(--navy)}.six p{font-size:14.5px;line-height:1.5;color:var(--mute);margin:6px 14px 12px}.six .more{margin-top:auto;color:var(--blue);font-size:15px;font-weight:700}
-.why{background:var(--sky);border-radius:22px;display:grid;grid-template-columns:.95fr 1.35fr .95fr;gap:34px;padding-right:30px;margin:28px 0}
-.why .p{position:relative;min-height:420px}.why .p img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:22px 0 0 22px}
-.why .bg{position:absolute;left:18px;bottom:-22px;background:var(--navy);color:#fff;border-radius:14px;padding:14px 20px;line-height:1.3;font-size:15px}.why .bg b{display:block;font-size:28px}
-.why .t{padding:42px 0}.why h2{font-size:clamp(26px,2.7vw,34px)}.why .q{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:24px}.why .q .li{color:var(--mute)}.why .q b{color:var(--navy)}.why .q svg{color:var(--blue)}
-.nc{background:var(--navy);color:#dfe8f7;border-radius:18px;padding:32px 26px;margin:-28px 0;display:flex;flex-direction:column;justify-content:center;gap:12px}.nc h3{color:#fff;font-size:24px;margin:0}.nc p{margin:0}.nc a.n{color:#fff;font-weight:800;font-size:24px;text-decoration:none;white-space:nowrap}
-.nc ul{list-style:none;margin:0;padding:14px 0 6px;border-top:1px solid rgba(255,255,255,.2)}.nc li{padding:5px 0 5px 26px;position:relative}.nc li:before{content:"";position:absolute;left:3px;top:12px;width:12px;height:6px;border-left:2.5px solid var(--cyan);border-bottom:2.5px solid var(--cyan);transform:rotate(-45deg)}
+NOTICE = "Copyright (c) 2026 Mehmet KURU Dev. Tüm hakları saklıdır. All rights reserved. İzinsiz kopyalanamaz."
 
-.fc{background:var(--blue);color:#fff;border-radius:26px 26px 0 0;padding:38px 0;margin-bottom:-1px}.fc .wrap{display:grid;grid-template-columns:auto 1fr auto;gap:34px;align-items:center}
-.fc .dx{border:2px dashed rgba(255,255,255,.55);border-radius:14px;padding:18px 24px;display:flex;gap:14px;align-items:center;font-weight:700;font-size:19px;line-height:1.3}.fc .dx svg{width:38px;height:38px;stroke:#fff;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-.fc h2{color:#fff;font-size:clamp(22px,2.3vw,28px);margin:0 0 4px}.fc p{margin:0 0 14px;color:#dce8ff}.fc .bo{width:230px;height:120px;stroke:#bcd2ff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px}
-.card{border:1px solid var(--line);border-radius:var(--r);padding:26px;background:#fff;transition:border-color .2s}
-.card:hover{border-color:var(--blue)}
-.ico{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--pale);margin-bottom:16px}
-.ico svg{width:28px;height:28px;stroke:var(--blue);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.five{grid-template-columns:repeat(5,1fr);gap:18px}.five .pc .bd{padding:18px}.five h3{font-size:18px}
-.pc .ph.ct{background:#fff}.pc .ph.ct img{object-fit:contain;padding:12px}
-.pc{padding:0;overflow:hidden;display:flex;flex-direction:column}
-.pc .ph{background:linear-gradient(180deg,#f4f8fc,#e8f0f9);aspect-ratio:4/3;display:grid;place-items:center;overflow:hidden}
-.pc .ph img{width:100%;height:100%;object-fit:cover;transition:transform .4s}.pc:hover .ph img{transform:scale(1.04)}
-.pc .bd{padding:22px 24px 24px;display:flex;flex-direction:column;gap:6px;flex:1}
-.pc .bd p{margin:0 0 8px;color:var(--mute)}.pc .more{margin-top:auto}
-.pill{display:inline-block;align-self:flex-start;background:var(--pale);color:#0a3a9f;border-radius:999px;padding:3px 12px;font-size:13px;font-weight:800;letter-spacing:.02em}
-a.more{font-weight:700;text-decoration:none}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
-.rounded{border-radius:var(--r);box-shadow:var(--sh);overflow:hidden}
-.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;counter-reset:s}
-.step{position:relative;padding:26px 22px;border-radius:var(--r);background:#fff;border:1px solid var(--line)}
-.step:before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--navy2);color:#fff;font-weight:800;margin-bottom:14px}
-.step p{margin:0;color:var(--mute);font-size:16px}
-.gal{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:220px;gap:14px}
-.gal figure{margin:0;position:relative;border-radius:16px;overflow:hidden;background:#dbe5f0}
-.gal figure img{width:100%;height:100%;object-fit:cover}
-.gal .t{grid-row:span 2}.gal .w{grid-column:span 2}
-.gal figcaption{position:absolute;left:0;right:0;bottom:0;padding:28px 14px 10px;color:#fff;font-size:14px;font-weight:600;background:linear-gradient(transparent,rgba(7,29,63,.85))}
-.dark{background:var(--navy);color:#d6e4f5}
-.dark h2,.dark h3{color:#fff}.dark .lead{color:#c3d4ea}.dark .eyebrow{color:var(--cyan)}
-.vid{border-radius:var(--r);overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.35);background:#000;aspect-ratio:16/9}
-.vid video{width:100%;height:100%;object-fit:cover}
-.band{background:var(--blue);color:#fff;border-radius:24px;padding:48px;display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between}
-.band h2{color:#fff;margin:0}.band p{margin:6px 0 0;color:#d9f1ff}
-.band .btn{background:#fff;color:var(--navy2)}
-.refs{display:flex;flex-wrap:wrap;gap:10px}.refs span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:15px;font-weight:600;color:var(--navy2)}
-table{width:100%;border-collapse:collapse;font-size:16px}th,td{text-align:left;padding:12px;border-bottom:1px solid var(--line)}th{color:var(--navy)}
-.tbl{overflow-x:auto;background:#fff;border-radius:var(--r);border:1px solid var(--line)}
-ul.ticks{padding-left:0;list-style:none}ul.ticks li{padding-left:30px;position:relative;margin:8px 0}
-ul.ticks li:before{content:"";position:absolute;left:4px;top:10px;width:12px;height:7px;border-left:3px solid var(--sea);border-bottom:3px solid var(--sea);transform:rotate(-45deg)}
-.bc{font-size:14px;color:var(--mute);padding-top:16px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.bc a{color:var(--mute)}
-.ph-hero{background:linear-gradient(180deg,var(--sky),#fff);padding:56px 0}
-details{border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin:12px 0;background:#fff}
-summary{font-weight:700;cursor:pointer;color:var(--navy)}
-form{display:grid;gap:14px;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:26px;box-shadow:var(--sh)}label{font-weight:600;display:grid;gap:6px}
-input,select,textarea{font:inherit;padding:12px 14px;border:1px solid #b8c4d2;border-radius:12px;width:100%;background:#fbfdff}
-input:focus,select:focus,textarea:focus{outline:3px solid #bae6fd;border-color:var(--blue)}
-textarea{min-height:110px}
-.note{font-size:15px;color:var(--mute)}
-footer{background:var(--navy);color:#c3d4ea;padding:52px 0 26px;font-size:15px}footer a{color:#fff;text-decoration:none}footer a:hover{text-decoration:underline}
-footer .g{display:grid;grid-template-columns:1.5fr .9fr 1fr 1fr 1.35fr;gap:30px}footer ul{list-style:none;margin:12px 0 0;padding:0}footer li{padding:4px 0}footer .ct li{display:flex;gap:10px;align-items:flex-start}footer .ct svg{margin-top:3px;color:var(--cyan)}
-.soc{display:flex;gap:10px;margin-top:16px}.soc a{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.35);display:grid;place-items:center}.soc a:hover{background:var(--blue)}
-.cp{border-top:1px solid rgba(255,255,255,.18);margin-top:30px;padding-top:18px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;font-size:14px;color:#b9c8dc}
-footer .lg{background:#fff;border-radius:12px;padding:8px 12px;display:inline-block;margin-bottom:12px}
-footer strong{color:#fff}
-.fab{position:fixed;right:16px;bottom:16px;z-index:9;border-radius:999px;padding:11px 20px}
-@media(max-width:1180px){.five{grid-template-columns:repeat(3,1fr)}.six{grid-template-columns:repeat(3,1fr)!important}.why{grid-template-columns:1fr 1.4fr}.why .nc{grid-column:1/-1;margin:0 0 -28px 30px}nav ul{gap:4px 15px}.hd img{width:140px}.bb>div{grid-template-columns:1fr auto}.bb .m{grid-column:1/-1;grid-row:2;border-left:0;border-top:2px dashed rgba(255,255,255,.45);padding:22px 0 0}.fc .bo{display:none}.fc .wrap{grid-template-columns:auto 1fr}footer .g{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:980px){.js .mb{display:block;order:3}.hd{flex-wrap:wrap;gap:10px}.hd>a:first-child{margin-right:auto}nav{order:4;width:100%;padding-bottom:12px}.js nav{display:none}.js nav.on{display:block}.js nav ul{display:block}.js nav a{padding:12px 0;border-bottom:1px solid var(--line);font-size:17px}.steps{grid-template-columns:1fr 1fr}.gal{grid-template-columns:1fr 1fr}.tb .o{display:none}}
-@media(max-width:820px){.grid2{grid-template-columns:1fr;gap:28px}section{padding:52px 0}.band{padding:30px}
-.hero .pic{position:relative;width:100%;height:270px}.hero .pic img{-webkit-mask-image:linear-gradient(0deg,transparent,#000 30%);mask-image:linear-gradient(0deg,transparent,#000 30%)}.hero .in{padding:6px 0 24px}.hero .cta .btn{flex:1 1 230px}.pts{grid-template-columns:1fr 1fr}.call{position:relative;right:auto;bottom:auto;margin:0 0 92px}.wave{height:80px}.bb{margin-top:-46px}
-.bb>div{grid-template-columns:1fr;padding:26px 22px;gap:20px}.bb .m{grid-row:auto}.why{grid-template-columns:1fr;padding:0;gap:0}.why .p{min-height:260px}.why .p img{border-radius:22px 22px 0 0}.why .t{padding:46px 22px 26px}.why .nc{margin:0 14px 14px}.fc .wrap{grid-template-columns:1fr;gap:20px}footer .g{grid-template-columns:1fr 1fr}}
-@media(max-width:520px){.tb{font-size:13px}.btn.nv span{display:none}.hd>.btn.nv{padding:11px 13px}.five,.steps{grid-template-columns:1fr}.six{grid-template-columns:1fr 1fr!important;gap:12px!important}.six p{margin:6px 10px 10px}.gal{grid-auto-rows:150px;gap:10px}.bb .m,.why .q{grid-template-columns:1fr}.call{padding:16px;gap:13px}.call .c{font-size:22px}footer .g{grid-template-columns:1fr}footer{padding-bottom:84px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+CSS = """
+@font-face{font-family:SairaC;src:url(/fonts/saira-condensed-600-latin.woff2) format("woff2");font-weight:600;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:SairaC;src:url(/fonts/saira-condensed-600-latin-ext.woff2) format("woff2");font-weight:600;font-display:swap;unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+1E00-1E9F}
+@font-face{font-family:Hanken;src:url(/fonts/hanken-latin.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Hanken;src:url(/fonts/hanken-latin-ext.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+1E00-1E9F}
+:root{--red:#d8261c;--blue:#c01f16;--ink:#030303;--mute:#5d5c58;--line:#d6d4cb;--sand:#e4e2d9;--h:80px;--g:24px;--e:cubic-bezier(.2,.7,.2,1)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:100px;-webkit-text-size-adjust:100%}
+body{margin:0;font:400 16px/1.55 Hanken,system-ui,"Segoe UI",Arial,sans-serif;color:var(--ink);background:#fff;-webkit-font-smoothing:antialiased;overflow-x:clip}
+img,video,svg{max-width:100%}img,video{height:auto;display:block}
+a{color:inherit;text-underline-offset:4px}main p a,main li a{color:var(--blue)}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+h1,h2,h3{font-family:SairaC,"Arial Narrow",Arial,sans-serif;font-weight:600;text-transform:uppercase;line-height:.96;letter-spacing:-.005em;margin:0 0 .4em;text-wrap:balance}
+h1,.xl{font-size:clamp(3.1rem,8.3vw,7.5rem)}h2{font-size:clamp(2.3rem,4.6vw,4rem)}h3{font-size:1.65rem;line-height:1.05}
+p{margin:0 0 1em;text-wrap:pretty}
+.wrap{width:min(1712px,100% - 2*var(--g));margin-inline:auto}
+section{padding:clamp(72px,9vw,150px) 0}
+.skip{position:absolute;left:-999px;top:8px;z-index:99;background:#fff;color:#000;padding:10px 16px}.skip:focus{left:8px}
+.lead{font-size:clamp(1.2rem,1.75vw,1.55rem);line-height:1.35;letter-spacing:-.01em}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:14px;min-height:54px;padding:12px 24px;background:var(--red);color:#fff!important;font:500 1rem/1.2 Hanken,Arial,sans-serif;text-decoration:none;border:0;cursor:pointer;transition:background .3s,color .3s}
+.btn:after{content:"";width:12px;height:9px;flex:none;background:currentColor;clip-path:polygon(0 42%,72% 42%,50% 12%,62% 0,100% 50%,62% 100%,50% 88%,72% 58%,0 58%);transition:transform .35s var(--e)}.btn:hover:after{transform:translateX(5px)}
+.btn:hover{background:#a81810}
+.btn.alt,.btn.ghost,.btn.wa{background:#030303}.btn.alt:hover,.btn.ghost:hover,.btn.wa:hover{background:#3a3936}
+.btn.wh{background:#fff;color:#030303!important}.btn.wh:hover{background:var(--sand)}.btn.ln{background:#fff;color:#030303!important;box-shadow:inset 0 0 0 1px var(--line)}.btn.ln:hover{background:var(--sand)}
+.cta{display:flex;flex-wrap:wrap;margin-top:30px}
+header{position:fixed;inset:0 0 auto;z-index:50;color:#030303;background:#fff;transition:background .3s,color .3s}
+.hd{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:clamp(24px,4.5vw,84px);height:var(--h);border-bottom:1px solid var(--line);transition:border-color .3s}
+.lo{display:grid;width:150px}.lo img{grid-area:1/1;width:150px;height:auto;transition:opacity .3s}.lo .w{opacity:0}
+nav ul{list-style:none;margin:0;padding:0;display:flex;gap:clamp(20px,3vw,52px)}nav a{position:relative;display:flex;align-items:center;height:var(--h);text-decoration:none}
+nav a:after{content:"";position:absolute;inset:auto 0 0;height:2px;background:var(--red);transform:scaleX(0);transform-origin:left;transition:transform .4s var(--e)}nav a:hover:after,nav [aria-current]:after{transform:none}
+nav .q{display:none}.mb{display:none}
+.dk header:not(.sc):not(:has(.on)){background:transparent;color:#fff}.dk header:not(.sc):not(:has(.on)) .hd{border-color:#ffffff38}.dk header:not(.sc):not(:has(.on)) .w{opacity:1}.dk header:not(.sc):not(:has(.on)) .d{opacity:0}
+.dk header:not(.sc):not(:has(.on)) .btn{background:#fff;color:#030303!important}
+body:not(.dk){padding-top:var(--h)}
+.bc{padding-top:26px;font-size:.92rem;color:var(--mute)}.bc+main section:first-child{padding-top:clamp(36px,4vw,64px)}
+.hero{position:relative;height:100vh;height:100svh;min-height:600px;padding:0;background:#0b1211;color:#fff;overflow:hidden;isolation:isolate}
+.hero>picture img,.hero>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}.hero>video{opacity:0;transition:opacity 1.2s}.hero>video.on{opacity:1}
+.hero:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#0009,#0000 26%),linear-gradient(90deg,#0006,#0000 70%)}
+.hero .wrap{padding-top:max(130px,31vh)}.hero h1{max-width:17ch;margin:0}
+.in{display:grid;grid-template-columns:repeat(12,1fr);gap:40px var(--g);padding-top:48px}.in>div:first-child{grid-column:1/5}.in>.lead{grid-column:7/13;font-size:clamp(1.6rem,3vw,2.65rem);line-height:1.13;letter-spacing:-.025em;margin:0}
+.lu{padding:0 0 clamp(80px,9vw,140px)}.lu .pb+.ln-up{width:100%}
+.pb{display:grid;grid-template-columns:repeat(12,1fr);gap:var(--g);align-items:center;margin-block:clamp(56px,8vw,120px) 40px}.pb .t{grid-column:7/12;height:2px;background:var(--line)}.pb i{display:block;height:2px;width:20%;background:var(--red)}.pb div:last-child{display:flex;justify-content:flex-end;gap:4px}
+.pb button{width:44px;height:44px;border:0;background:none;cursor:pointer;display:grid;place-items:center;color:var(--red)}.pb button:before{content:"";width:16px;height:11px;background:currentColor;clip-path:polygon(0 42%,72% 42%,50% 12%,62% 0,100% 50%,62% 100%,50% 88%,72% 58%,0 58%)}.pb button:first-child:before{transform:scaleX(-1)}.pb button:disabled{color:#b9b7ae;cursor:default}
+html:not(.js) .pb{display:none}
+.ln-up{--u:clamp(.25px,.031vw,.56px);display:flex;align-items:flex-start;gap:clamp(56px,8vw,150px);overflow-x:auto;scrollbar-width:none;padding-inline:max(var(--g),(100vw - 1712px)/2);scroll-snap-type:x proximity;scroll-padding-inline:max(var(--g),(100vw - 1712px)/2);background:linear-gradient(var(--line),var(--line)) 0 calc(450*var(--u))/100% 1px no-repeat}.ln-up::-webkit-scrollbar{display:none}
+.ln-up a{flex:none;width:calc(var(--w)*var(--u));min-width:200px;scroll-snap-align:start;text-align:center;text-decoration:none;color:var(--ink)}
+.ln-up .b{display:flex;align-items:flex-end;justify-content:center;height:calc(450*var(--u) + 1px)}.ln-up img{width:calc(var(--w)*var(--u));filter:grayscale(1);transition:filter .5s}.ln-up a:hover img,.ln-up a:focus-visible img{filter:none}
+.ln-up h3{margin:40px 0 8px;font-size:1.75rem}.ln-up h3:after{content:"";display:block;width:0;height:2px;margin:8px auto 0;background:var(--red);transition:width .4s var(--e)}.ln-up a:hover h3:after{width:44px}.ln-up p{margin:0;font-size:.95rem;color:var(--mute)}
+.sa{background:var(--sand);--line:#c9c6ba}.sa .st{display:grid;grid-template-columns:repeat(12,1fr);gap:48px var(--g)}.sa .st>div{grid-column:1/8;display:flex;flex-direction:column;justify-content:space-between;gap:56px}.sa .st>img{grid-column:8/13;width:100%;aspect-ratio:5/6;object-fit:cover}.sa .st p{max-width:46ch}.sa .st h2{font-size:clamp(3rem,7.6vw,7rem);margin:0}.hk{width:44px;margin-top:28px}
+.fb{position:relative;min-height:min(100vh,62vw);min-height:min(100svh,62vw);display:flex;align-items:center;padding:90px 0;color:#fff;background:#0b0b0b;isolation:isolate}.fb>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}.fb:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#000c,#0003 60%,#0000)}.fb p{max-width:50ch}.fb h2{max-width:14ch}
+.nu{display:grid;grid-template-columns:repeat(4,1fr);gap:32px var(--g);margin:0}.nu div{border-top:1px solid var(--line);padding-top:16px}.nu dt{color:var(--mute);font-size:.95rem}.nu dd{margin:10px 0 0;font:600 clamp(2.4rem,4.6vw,4.4rem)/1 SairaC,"Arial Narrow",Arial,sans-serif;letter-spacing:-.01em}.nu small{font:400 .95rem Hanken,Arial,sans-serif;letter-spacing:0;margin-left:6px;color:var(--mute)}
+.sp{display:grid;grid-template-columns:repeat(12,1fr);gap:32px var(--g);margin-top:clamp(56px,7vw,100px);padding:0;list-style:none}.sp li{grid-column:span 3}.sp b{display:block;font:600 1.65rem/1.05 SairaC,Arial,sans-serif;text-transform:uppercase;margin-bottom:10px}.sp p{color:var(--mute);margin:0;max-width:34ch}
+.cr{display:grid;grid-template-columns:1fr 1fr;gap:var(--g);margin-top:clamp(36px,4vw,64px)}.cr img{width:100%;aspect-ratio:1;object-fit:cover;filter:grayscale(1) contrast(1.05)}.cr video{grid-column:1/-1;width:100%;aspect-ratio:16/8;object-fit:cover;background:#111}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:20px;margin-bottom:clamp(28px,3vw,48px)}.top h2{margin:0}
+.nw{display:grid;grid-template-columns:repeat(3,1fr);gap:40px var(--g)}.nw a{text-decoration:none}.nw .f{overflow:hidden;aspect-ratio:4/3}.nw img{width:100%;height:100%;object-fit:cover;transition:transform .9s var(--e)}.nw a:hover img{transform:scale(1.04)}.nw h3{font:500 1.15rem/1.35 Hanken,Arial,sans-serif;text-transform:none;letter-spacing:-.005em;margin:18px 0 0}
+.rf{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);column-gap:var(--g)}.rf li{border-top:1px solid var(--line);padding:18px 0 34px;font-size:1.05rem}
+.qa{display:grid;grid-template-columns:repeat(12,1fr);gap:32px var(--g)}.qa>div:first-child{grid-column:1/6}.qa>div:last-child{grid-column:7/13}
+details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px solid var(--line)}summary{list-style:none;cursor:pointer;padding:22px 48px 22px 0;position:relative;font-size:1.15rem;font-weight:500;line-height:1.35}summary::-webkit-details-marker{display:none}
+summary:before,summary:after{content:"";position:absolute;right:4px;top:50%;width:15px;height:2px;background:var(--red);transition:transform .3s}summary:after{transform:rotate(90deg)}details[open] summary:after{transform:none}details p{color:var(--mute);max-width:64ch}
+.ph1{height:78vh;height:78svh;min-height:480px;padding:var(--h) 0 0;background:#000;display:grid;place-items:center;text-align:center;overflow:hidden}
+.ph1 h1{margin:0;font-size:min(27vw,25rem);line-height:.8;padding:.06em .04em;background:url(/img/v3-deniz-1600.webp) center/cover;color:transparent;-webkit-background-clip:text;background-clip:text;filter:brightness(2.3)}.ph1 h1.lg{font-size:min(19vw,21rem)}.ph1 p{color:#c9c7c0;margin:28px 0 0}
+.sx h2 span{color:#8f8d85}.pf{margin:clamp(20px,4vw,60px) 0 0;text-align:center}.pf .b{border-bottom:1px solid var(--line);display:grid;justify-items:center}.pf img{width:calc(var(--w)*clamp(.27px,.05vw,.84px))}.pf+.nu{margin-top:44px}.pf+.nu dd{font-size:clamp(1.9rem,3.2vw,3.1rem)}
+.sh{display:grid;grid-template-columns:repeat(12,1fr);gap:40px var(--g);align-items:center}.sh .f{grid-column:1/8;background:#fff}.sh .f img{width:100%}.sh>div:last-child{grid-column:8/13}
+.pl{list-style:none;margin:clamp(40px,5vw,72px) 0 0;padding:0}.pl a{display:grid;grid-template-columns:repeat(12,1fr);gap:16px var(--g);align-items:center;border-top:1px solid var(--line);padding:34px 0;color:var(--ink);text-decoration:none}.pl li:last-child a{border-bottom:1px solid var(--line)}.pl h2{grid-column:1/5;margin:0;font-size:clamp(2.6rem,5.4vw,5rem);transition:color .3s}.pl .i{grid-column:5/9;display:grid;justify-items:center}.pl img{width:calc(var(--w)*clamp(.2px,.022vw,.36px));filter:grayscale(1);transition:filter .5s}.pl p{grid-column:9/13;margin:0;color:var(--mute)}.pl p b{display:block;color:var(--ink);font-weight:500;font-size:1.25rem;margin-bottom:4px}.pl a:hover h2{color:var(--red)}.pl a:hover img{filter:none}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:clamp(36px,6vw,110px);align-items:start}.grid2>*{min-width:0}.grid2 h1{font-size:clamp(2.7rem,5.6vw,5.2rem)}.wrap[style*=max-width] h1{font-size:clamp(2.6rem,5vw,4.4rem)}.wrap h2+.refs{margin-bottom:48px}
+.rounded{width:100%}.rounded img{width:100%}.tint{background:var(--sand);--line:#c9c6ba}.tight{padding-top:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:var(--g)}
+.card{border-top:1px solid var(--line);padding:22px 0 0}.card p{color:var(--mute)}.more{color:var(--red)!important;font-weight:500!important}.pc{border:0;padding:0;background:#fff}.ph{aspect-ratio:4/3;overflow:hidden;background:#fff}.ph img{width:100%;height:100%;object-fit:cover}.ph.ct img{object-fit:contain;padding:14px}.bd{padding:20px}.pill{font-size:.95rem;color:var(--mute);display:block;margin-bottom:10px}
+.tbl{overflow-x:auto}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:16px 16px 16px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:400;color:var(--mute)}
+.ticks{list-style:none;padding:0;margin:24px 0}.ticks li{padding:14px 0 14px 28px;border-bottom:1px solid var(--line);position:relative}.ticks li:before{content:"";position:absolute;left:0;top:24px;width:12px;height:2px;background:var(--red)}
+.refs{display:flex;flex-wrap:wrap;gap:8px 28px}p+h2,ol+h2,ul+h2{margin-top:1.15em}form .btn.wa{background:var(--red)}form .btn.wa:hover{background:#a81810}.note{color:var(--mute);font-size:.95rem;margin-top:16px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+form{display:grid;gap:20px}label{color:var(--mute);font-size:.95rem}input,select,textarea{width:100%;margin-top:4px;min-height:50px;padding:10px 0;border:0;border-bottom:1px solid #8d8b84;border-radius:0;background:transparent;color:var(--ink);font:400 1.1rem Hanken,Arial,sans-serif}input:focus,select:focus,textarea:focus{outline:0;border-color:var(--red);box-shadow:0 1px 0 var(--red)}textarea{min-height:110px}::placeholder{color:#77756e;opacity:1}
+footer{background:#202020;color:#fff;padding:32px 0 28px}footer .wm{width:100%}footer .g{display:grid;grid-template-columns:repeat(4,2fr) 3fr;gap:44px var(--g);margin-top:clamp(64px,10vw,170px)}footer strong{font-weight:400;color:#a9a7a0;font-size:.95rem}footer ul{list-style:none;margin:18px 0 0;padding:0}footer li a,footer .g>div>a{display:inline-block;padding:4px 0;text-decoration:none}footer a:hover{color:#ff8a80}footer .ad{color:#c9c7c0;margin-top:14px}.cp{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;margin-top:clamp(56px,7vw,110px);font-size:.9rem;color:#a9a7a0}
+@media(prefers-reduced-motion:no-preference){.hero h1,.hero .cta{animation:cu 1s var(--e) both}.hero .cta{animation-delay:.25s}@keyframes cu{from{clip-path:inset(-20% 100% -20% 0)}to{clip-path:inset(-20% -5% -20% 0)}}@supports(animation-timeline:view()){.sa .st>img,.cr img,.nw .f{animation:rv both linear;animation-timeline:view();animation-range:entry 0% entry 70%}@keyframes rv{from{clip-path:inset(22% 0 0 0)}to{clip-path:inset(0)}}}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+@media(max-width:1020px){.mb{display:grid;place-items:center;width:48px;height:48px;margin-right:-12px;padding:0;border:0;background:none;color:inherit;cursor:pointer}.mb i{position:relative;width:24px;height:10px}.mb i:before,.mb i:after{content:"";position:absolute;inset:0 0 auto;height:2px;background:currentColor;transition:transform .3s,top .3s}.mb i:after{top:8px}.mb[aria-expanded=true] i:before{top:4px;transform:rotate(45deg)}.mb[aria-expanded=true] i:after{top:4px;transform:rotate(-45deg)}
+.hd{grid-template-columns:1fr auto auto;gap:12px}.hd>.btn{min-height:44px;padding:8px 16px}nav{position:absolute;inset:100% 0 auto;background:#fff;color:#030303;height:calc(100vh - var(--h));height:calc(100dvh - var(--h));overflow:auto;padding:12px var(--g) 40px;display:none}nav.on{display:block}.nl{overflow:hidden}nav ul{display:block}nav li{border-bottom:1px solid var(--line)}nav a{height:auto;padding:16px 0;font:600 2.1rem/1 SairaC,Arial,sans-serif;text-transform:uppercase}nav a:after{display:none}nav [aria-current]{color:var(--red)}
+html:not(.js) nav{display:block;position:static;height:auto}html:not(.js) .mb{display:none}
+.nu,.rf{grid-template-columns:1fr 1fr}.sp li{grid-column:span 6}.sh .f,.sh>div:last-child,.qa>div:first-child,.qa>div:last-child{grid-column:1/-1}footer .g{grid-template-columns:1fr 1fr}footer .g>div:last-child{grid-column:1/-1}}
+@media(max-width:760px){:root{--g:16px;--h:68px}.lo,.lo img{width:128px}.hero .wrap{padding-top:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:28px}.hero:after{background:linear-gradient(#0009,#0000 26%),linear-gradient(0deg,#000a,#0000 60%)}.hero .cta .btn{flex:1}.in>div:first-child,.in>.lead,.sa .st>div,.sa .st>img{grid-column:1/-1}.in>.lead{order:-1}.pb .t{grid-column:1/9}.pb div:last-child{grid-column:9/13}.sa .st>div{gap:32px}.grid2,.nw{grid-template-columns:1fr}.fb{align-items:flex-end;min-height:88vh;padding:48px 0}.fb>img{object-position:62% 50%}.fb:after{background:linear-gradient(0deg,#000d,#0000 80%)}.pl h2{grid-column:1/-1}.pl .i{grid-column:1/-1;justify-items:start}.pl p{grid-column:1/-1}.cr{gap:var(--g) 8px}.ph1{height:62vh;height:62svh;min-height:380px}}
+@media(max-width:480px){.sp li{grid-column:1/-1}.rf li{padding-bottom:22px}}
 """
 
 NAV = [
@@ -159,7 +120,6 @@ NAV = [
     ("/servis-bakim/", "Servis"),
     ("/bolgeler/", "Bölgeler"),
     ("/rehber/", "Rehber"),
-    ("/bayi-ol/", "Bayi ol"),
     ("/iletisim/", "İletişim"),
 ]
 
@@ -317,7 +277,7 @@ FAQ = [
     ),
     (
         "Fiyatlar ne kadar?",
-        "Fiyat; kapasiteye, elektrik tipine ve montaj koşullarına göre değişir. Teknenizin bilgilerini teklif formuna yazın, aynı gün içinde size özel teklif gönderelim.",
+        "Fiyat; kapasiteye, elektrik tipine ve montaj koşullarına göre değişir. Teknenizin bilgilerini teklif formuna yazın, en kısa sürede size özel teklif gönderelim.",
     ),
     (
         "Garanti ve servis nasıl?",
@@ -363,7 +323,7 @@ GUIDES = [
 <li><strong>Otomasyon:</strong> Otomatik ters yıkama, basınç sensörleri ve uzaktan kumanda.</li>
 <li><strong>Montaj:</strong> Deniz suyu emiş delinmesi, elektrik hattı, marangozluk ve marina ücretleri.</li></ul>
 <h2>Doğru teklif için bize iletmeniz gerekenler</h2>
-<p>Tekne tipi ve boyu, kişi sayısı, jeneratör olup olmadığı, montaj için ayrılan yer ve teknenin bulunduğu marina. Bu bilgilerle size aynı gün içinde net bir teklif hazırlıyoruz.</p>""",
+<p>Tekne tipi ve boyu, kişi sayısı, jeneratör olup olmadığı, montaj için ayrılan yer ve teknenin bulunduğu marina. Bu bilgilerle size en kısa sürede net bir teklif hazırlıyoruz.</p>""",
     },
     {
         "slug": "12v-mi-230v-mi",
@@ -385,85 +345,34 @@ GUIDES = [
 ]
 
 
-def page(path, title, desc, body, schema=None, crumbs=None, lang="tr"):
-    """Render a full HTML page to public/<path>index.html."""
-    canonical = SITE + path
-    schemas = [org_schema()] if path == "/" else []
-    if schema:
-        schemas += schema if isinstance(schema, list) else [schema]
-    if crumbs:
-        items = [
-            {"@type": "ListItem", "position": i + 1, "name": n, "item": SITE + u}
-            for i, (u, n) in enumerate([("/", "Ana sayfa")] + crumbs)
-        ]
-        schemas.append(
-            {
-                "@context": "https://schema.org",
-                "@type": "BreadcrumbList",
-                "itemListElement": items,
-            }
-        )
-        bc = (
-            '<div class="wrap bc"><a href="/">Ana sayfa</a>'
-            + "".join(
-                f' › {"<a href=" + chr(34) + u + chr(34) + ">" + escape(n) + "</a>" if i < len(crumbs) - 1 else escape(n)}'
-                for i, (u, n) in enumerate(crumbs)
-            )
-            + "</div>"
-        )
-    else:
-        bc = ""
-    ld = "".join(
-        f'<script type="application/ld+json">{json.dumps(s, ensure_ascii=False)}</script>'
-        for s in schemas
+# Overall size in mm, from FSM's technical drawings (width, height).
+SIZE = {"nemo": (830, 400), "shark": (1260, 420), "octopus": (805, 450), "whale": (1260, 420), "poseidon": (820, 430)}
+WA = f"https://wa.me/{BIZ['whatsapp']}?text={escape('Merhaba, su yapıcı hakkında bilgi almak istiyorum.')}"
+
+
+def short_name(p):
+    return p["name"].replace("FSM ", "")
+
+
+def profile(p, eager=False):
+    """Side profile cut from the technical drawing, sized by the device's real width."""
+    w, h = webp_size(os.path.join(OUT, "img", f"v3-{p['slug']}-900.webp"))
+    load = "" if eager else ' loading="lazy" decoding="async"'
+    return f'<img src="/img/v3-{p["slug"]}-900.webp" alt="{p["name"]} su yapıcının önden görünüşü" width="{w}" height="{h}"{load}>'
+
+
+def lineup(skip=None):
+    items = "".join(
+        f'<a href="/urunler/{p["slug"]}/" style="--w:{SIZE[p["slug"]][0]}"><span class="b">{profile(p)}</span><h3>{short_name(p)}</h3><p>{p["cap"]}<br>{p["fit"]}</p></a>'
+        for p in PRODUCTS
+        if p["slug"] != skip
     )
-    nav = "".join(f'<li><a href="{u}"{" aria-current=page" if path.startswith(u) else ""}>{n}</a></li>' for u, n in NAV)
-    html = f"""<!doctype html><html lang="{lang}"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{escape(title)}</title><meta name="description" content="{escape(desc)}">
-<link rel="canonical" href="{canonical}"><link rel="alternate" hreflang="tr" href="{canonical}"><link rel="alternate" hreflang="x-default" href="{canonical}">
-<meta property="og:type" content="website"><meta property="og:title" content="{escape(title)}"><meta property="og:description" content="{escape(desc)}">
-<meta property="og:url" content="{canonical}"><meta property="og:image" content="{SITE}/img/g-yat-1200.webp"><meta property="og:locale" content="tr_TR">
-<meta name="theme-color" content="#04122f"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<style>{CSS.strip()}</style>{ld}</head><body>
-<a class="skip" href="#main">İçeriğe geç</a>
-<div class="tb"><div class="wrap"><span>{UI['pin']}{BIZ['district']} / {BIZ['city']}</span><span class="o">{UI['flag']}Türkiye'de üretim, İtalyan pompa, 3 yıl mekanik garanti</span><a href="mailto:{BIZ['email']}">{UI['mail']}{BIZ['email']}</a></div></div>
-<header><div class="wrap hd"><a href="/" aria-label="FSM Watermakers ana sayfa"><img src="/img/logo-480.webp" alt="FSM Watermakers" width="170" height="50"></a>
-<nav id="nav" aria-label="Ana menü"><ul>{nav}</ul></nav><a class="btn nv" href="tel:{BIZ['phone']}" aria-label="Telefonla ara: {BIZ['phone_display']}">{UI['phone']}<span>{BIZ['phone_display']}</span></a>
-<button class="mb" type="button" aria-label="Menü" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button></div></header>
-<script>document.documentElement.classList.add('js');(function(b,n){{b.onclick=function(){{b.setAttribute('aria-expanded',n.classList.toggle('on'))}}}})(document.querySelector('.mb'),document.getElementById('nav'))</script>
-{bc}<main id="main">{body}</main>
-{FOOT_CTA if path == "/" else ""}<footer><div class="wrap g">
-<div><span class="lg"><img src="/img/logo-480.webp" alt="FSM Watermakers" width="150" height="44" loading="lazy"></span><br>Tekne ve yatlar için sessiz su yapıcı sistemleri. Türkiye'de üretim, İtalyan pompa ve bileşenler.
-<div class="soc"><a href="https://wa.me/{BIZ['whatsapp']}" rel="noopener" aria-label="WhatsApp ile yazın">{UI['chat']}</a><a href="tel:{BIZ['phone']}" aria-label="Telefonla arayın">{UI['phone']}</a><a href="mailto:{BIZ['email']}" aria-label="E-posta gönderin">{UI['mail']}</a></div></div>
-<div><strong>Ürünler</strong><ul>{''.join(f'<li><a href="/urunler/{p["slug"]}/">{p["name"]}</a></li>' for p in PRODUCTS)}</ul></div>
-<div><strong>Bölgeler</strong><ul>{''.join(f'<li><a href="/bolgeler/{r["slug"]}/">{r["name"]}</a></li>' for r in REGIONS)}</ul></div>
-<div><strong>Kurumsal</strong><ul><li><a href="/hakkimizda/">Hakkımızda</a></li><li><a href="/servis-bakim/">Servis ve bakım</a></li><li><a href="/rehber/">Rehber</a></li><li><a href="/sss/">Sık sorulanlar</a></li><li><a href="/bayi-ol/">Bayi ol</a></li><li><a href="/teklif-al/">Teklif al</a></li></ul></div>
-<div class="ct"><strong>İletişim</strong><ul><li>{UI['phone']}<a href="tel:{BIZ['phone']}">{BIZ['phone_display']}</a></li><li>{UI['mail']}<a href="mailto:{BIZ['email']}">{BIZ['email']}</a></li><li>{UI['pin']}<span>{BIZ['street']}, {BIZ['district']} / {BIZ['city']}</span></li></ul></div>
-</div><div class="wrap"><div class="cp"><span>© {date.today().year} FSM Watermakers. Tüm hakları saklıdır.</span><span>Deniz suyundan içme suyu</span></div></div></footer>
-<a class="btn wa fab" href="https://wa.me/{BIZ['whatsapp']}?text={escape('Merhaba, su yapıcı hakkında bilgi almak istiyorum.')}" rel="noopener">WhatsApp</a>
-</body></html>"""
-    d = os.path.join(OUT, path.strip("/"))
-    os.makedirs(d, exist_ok=True)
-    with open(os.path.join(d, "index.html"), "w", encoding="utf-8") as f:
-        f.write(html)
-    PAGES.append(path)
+    return f"""<div class="wrap pb"><div class="t"><i></i></div><div><button type="button" aria-label="Önceki modeller" disabled></button><button type="button" aria-label="Sonraki modeller"></button></div></div>
+<div class="ln-up" tabindex="0" role="region" aria-label="FSM modelleri">{items}</div>
+<script>(function(d){{var g=d.querySelector('.ln-up'),b=d.querySelectorAll('.pb button'),t=d.querySelector('.pb .t'),i=t.firstChild,rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function u(){{var m=g.scrollWidth-g.clientWidth,r=m>1?g.scrollLeft/m:0,v=Math.max(.12,Math.min(1,g.clientWidth/g.scrollWidth));i.style.width=v*100+'%';i.style.transform='translateX('+r*t.clientWidth*(1-v)+'px)';b[0].disabled=r<.01;b[1].disabled=m<2||r>.99}}
+b.forEach(function(x,n){{x.onclick=function(){{g.scrollBy({{left:(n?1:-1)*g.clientWidth*.6,behavior:rm?'auto':'smooth'}})}}}});g.addEventListener('scroll',u,{{passive:true}});addEventListener('resize',u);addEventListener('load',u);u()}})(document)</script>"""
 
-
-UI = {
-    "phone": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>',
-    "mail": '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
-    "pin": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-7.5 7-13a7 7 0 0 0-14 0c0 5.500 7 13 7 13z"/><circle cx="12" cy="9" r="2.5"/></svg>',
-    "chat": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.300-4A8 8 0 1 1 8.500 19z"/><path d="M8.500 11.500h7M8.500 14h4"/></svg>',
-    "flag": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>',
-    "arrow": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>',
-    "people": '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20a6.500 6.500 0 0 1 13 0M16 4.800a3.500 3.500 0 0 1 0 6.400M18 14.500a6.500 6.500 0 0 1 3.500 5.500"/></svg>',
-    "bolt": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 5 14h6l-1 8 8-12h-6z"/></svg>',
-}
-
-FOOT_CTA = f"""<section class="fc"><div class="wrap"><div class="dx"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.700S5 10 5 15a7 7 0 0 0 14 0c0-5-7-12.300-7-12.300z"/><path d="M9 15a3 3 0 0 0 3 3"/></svg><span>50–1.500 L/saat<br>her tekneye göre</span></div>
-<div><h2>Tekneniz için doğru su yapıcıyı birlikte seçelim</h2><p>Tekne boyunu ve kişi sayısını yazın, size özel teklifi hazırlayalım.</p><a class="btn wh" href="/teklif-al/">Teklif al {UI['arrow']}</a></div>
-<svg class="bo" viewBox="0 0 230 120" aria-hidden="true"><path d="M18 78h188l-20 24H42zM52 78l14-26h70l34 26M78 52l8-18h36l10 18M84 64h14M108 64h14M132 64h10M100 34V16M100 16l16 6-16 6"/><path d="M4 112c14-8 24-8 38 0s24 8 38 0 24-8 38 0 24 8 38 0 24-8 38 0 20 8 32 2"/></svg></div></section>"""
 
 PAGES = []
 
@@ -532,23 +441,120 @@ def img(name, alt, big=None, eager=False, sizes="(max-width:820px) 100vw, 560px"
 
 
 
-ICONS = {
-    "quiet": '<svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m22 9-6 6M16 9l6 6"/></svg>',
-    "auto": '<svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>',
-    "italy": '<svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>',
-    "service": '<svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>',
-    "drop": '<svg viewBox="0 0 24 24"><path d="M12 2.7S5 10 5 15a7 7 0 0 0 14 0c0-5-7-12.3-7-12.3z"/></svg>',
-    "shield": '<svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>',
-}
-
-
-def icon(k):
-    return f'<div class="ico" aria-hidden="true">{ICONS[k]}</div>'
-
-
 def quote_btn(model=""):
     q = f"?model={model}" if model else ""
     return f'<a class="btn" href="/teklif-al/{q}">Teklif al</a>'
+
+
+def home():
+    news = "".join(
+        f'<a href="/rehber/{g["slug"]}/"><div class="f">{img(n, a, sizes="(max-width:760px) 100vw, 33vw")}</div><h3>{g["title"]}</h3></a>'
+        for g, (n, a) in zip(
+            (GUIDES[0], GUIDES[1], GUIDES[3]),
+            (
+                ("v2-kontrol", "FSM su yapıcının basınç göstergeleri"),
+                ("v2-g4", "FSM su yapıcının ön paneli"),
+                ("v2-g3", "FSM su yapıcının ön filtreleri"),
+            ),
+        )
+    )
+    return f"""<section class="hero"><picture><source media="(max-width:760px)" srcset="/img/v3-deniz-800.webp"><img src="/img/v3-deniz-1600.webp" alt="" width="1600" height="900" fetchpriority="high"></picture>
+<video muted loop playsinline preload="none" data-src="/img/v3-deniz.mp4" aria-hidden="true" tabindex="-1"></video>
+<div class="wrap"><h1>Denizin ortasında kendi suyunuz</h1><div class="cta"><a class="btn" href="/teklif-al/">Teklif al</a><a class="btn wh" href="/urunler/">Modellerimiz</a></div></div></section>
+<section class="lu"><div class="wrap in"><div><p>Küçük yelkenliden gemiye beş seri. Saatte 50 litreden 1.500 litreye kadar içme suyu. Fiyatı teknenize göre hazırlıyoruz.</p><a class="btn" href="/hangi-su-yapici/">Modelimi bul</a></div>
+<p class="lead">Yat, gulet ve tekneler için sessiz su yapıcı üretiyoruz. Marinaya bağlı kalmak istemeyenler için.</p></div>
+<h2 class="sr">Modeller</h2>{lineup()}</section>
+<section class="sa"><div class="wrap st"><div><h2>Suyunuz bitti diye dönmeyin</h2><div><p>Koyda istediğiniz kadar kalın. FSM deniz suyunu içme suyuna çevirir; duşta ve mutfakta suyu kısmazsınız.</p><p>Pompalar ve kasa ayrı titreşim takozlarına oturur. Cihaz durduğunda kendini tatlı suyla yıkar.</p><img class="hk" src="/img/v3-halka.svg" alt="" width="44" height="42" loading="lazy"></div></div>
+{img('v3-yat', 'Marinada bağlı beyaz motoryat', sizes='(max-width:760px) 100vw, 42vw')}</div></section>
+<section class="fb"><img src="/img/v2-hero2-1600.webp" srcset="/img/v2-hero2-800.webp 800w, /img/v2-hero2-1600.webp 1600w" sizes="100vw" alt="Teknede çalışan FSM su yapıcı paneli, mavi başlatma ışığı yanıyor" width="1600" height="900" loading="lazy" decoding="async">
+<div class="wrap"><h2>Türkiye'de üretim, İtalyan pompa</h2><p>Annovi Reverberi ve Tellarini pompa, FilmTec membran, AISI 316 paslanmaz hatlar. Her cihazı İstanbul Ümraniye'de üretiyoruz.</p><div class="cta"><a class="btn" href="/hakkimizda/">FSM'yi tanıyın</a></div></div></section>
+<section><div class="wrap"><h2>Tuz denize, su tankınıza</h2><dl class="nu" style="margin-top:clamp(36px,4vw,64px)"><div><dt>Kapasite</dt><dd>50-1.500<small>L/saat</small></dd></div><div><dt>Çalışma basıncı</dt><dd>55-60<small>bar</small></dd></div><div><dt>Tuz giderimi</dt><dd>%99+</dd></div><div><dt>Mekanik garanti</dt><dd>3<small>yıl</small></dd></div></dl>
+<ol class="sp"><li><b>Filtrele</b><p>20 ve 5 mikron ön filtreler kumu ve partikülleri tutar.</p></li><li><b>Basınçla</b><p>Pompa suyu 55-60 bara çıkarır.</p></li><li><b>Arıt</b><p>Membran tuzu ve mikroorganizmaları ayırır.</p></li><li><b>Yıka</b><p>Her durdurmada otomatik ters yıkama; içeride tuzlu su kalmaz.</p></li></ol></div></section>
+<section style="padding-top:0"><div class="wrap"><h2 class="xl">İşçilik</h2><p style="max-width:48ch">Göstergeler ön panelde, bağlantılar paslanmaz çelikten. Her parça tuzlu suya ve titreşime göre seçilir.</p>
+<div class="cr">{img('v2-pompa', 'FSM su yapıcının yüksek basınç bağlantıları ve vanaları', sizes='50vw')}{img('v2-motor', 'FSM su yapıcının kasa içindeki elektrik motoru', sizes='50vw')}
+<video muted loop playsinline preload="none" poster="/img/basinc-poster.webp" width="960" height="540" aria-label="FSM su yapıcının basınç göstergesi çalışırken" data-src="/img/basinc.mp4"></video></div></div></section>
+<section class="sa"><div class="wrap"><h2>FSM kullanan teknelerden</h2><ul class="rf" style="margin-top:clamp(32px,4vw,56px)">{''.join(f'<li>{escape(x)}</li>' for x in REFERENCES)}</ul></div></section>
+<section><div class="wrap"><div class="top"><h2>Su yapıcı rehberi</h2><a class="btn ln" href="/rehber/">Tüm yazılar</a></div><div class="nw">{news}</div></div></section>
+<section style="padding-top:0"><div class="wrap qa"><div><h2>Merak ettikleriniz</h2><p>Aklınızdaki soruyu WhatsApp'tan yazın ya da arayın: <a href="tel:{BIZ['phone']}">{BIZ['phone_display']}</a></p><div class="cta"><a class="btn" href="/teklif-al/">Teklif al</a><a class="btn alt" href="{WA}" rel="noopener">WhatsApp</a></div></div>
+<div>{''.join(f'<details><summary>{escape(q)}</summary><p>{escape(a)}</p></details>' for q, a in FAQ[:5])}<p style="margin-top:24px"><a href="/sss/">Tüm sorular</a></p></div></div></section>"""
+
+
+def product_list():
+    rows = "".join(
+        f'<li><a href="/urunler/{p["slug"]}/"><h2>{short_name(p)}</h2><span class="i" style="--w:{SIZE[p["slug"]][0]}">{profile(p)}</span><p><b>{p["cap"]}</b>{p["short"]}</p></a></li>'
+        for p in PRODUCTS
+    )
+    return f'<section><div class="wrap"><h1>Modeller</h1><p class="lead" style="max-width:44ch">Beş seri, 50 L/saatten 1.500 L/saate kadar kapasite. Hepsi aynı İtalyan bileşenlerle üretilir.</p><ul class="pl">{rows}</ul></div></section>'
+
+
+def product(p):
+    w, h = SIZE[p["slug"]]
+    cap = p["cap"].replace(" L/saat", "<small>L/saat</small>")
+    name = short_name(p)
+    return f"""<section class="ph1"><div><h1{' class="lg"' if len(name) > 5 else ''}><span class="sr">FSM </span>{name}</h1><p>{p['short']}</p></div></section>
+<section class="sx"><div class="wrap"><h2>Teknik bilgiler <span>{name}</span></h2><div class="pf" style="--w:{w}"><div class="b">{profile(p, True)}</div></div>
+<dl class="nu"><div><dt>Kapasite</dt><dd>{cap}</dd></div><div><dt>Enerji</dt><dd>{p['power']}</dd></div><div><dt>Genişlik</dt><dd>{w}<small>mm</small></dd></div><div><dt>Yükseklik</dt><dd>{h}<small>mm</small></dd></div></dl>
+<p class="note">Ölçüler kapasiteye göre değişebilir. Mekanik aksamda 3 yıl garanti.</p></div></section>
+<section class="sa"><div class="wrap sh"><div class="f">{img(photo(p), p['name'] + ' su yapıcı', sizes='(max-width:1020px) 100vw, 58vw')}</div><div><h2>{p['fit']} için</h2><p>{p['body']}</p><div class="cta"><a class="btn" href="/teklif-al/?model={p['slug']}">Teklif al</a><a class="btn alt" href="/hangi-su-yapici/">Kapasite hesapla</a></div></div></div></section>
+<section><div class="wrap qa"><div><h2>Her parçası denize göre seçildi</h2></div><div><ul class="ticks" style="margin:0">{''.join(f'<li>{x}</li>' for x in COMMON_FEATURES)}</ul></div></div></section>
+<section class="lu"><div class="wrap"><h2>Diğer modeller</h2></div>{lineup(p['slug'])}</section>"""
+
+
+def page(path, title, desc, body, schema=None, crumbs=None, lang="tr"):
+    """Write one full HTML page to public/<path>index.html."""
+    canonical = SITE + path
+    dark = path == "/" or bool(re.fullmatch(r"/urunler/[a-z]+/", path))
+    schemas = [org_schema()] if path == "/" else []
+    if schema:
+        schemas += schema if isinstance(schema, list) else [schema]
+    if crumbs:
+        items = [
+            {"@type": "ListItem", "position": i + 1, "name": n, "item": SITE + u}
+            for i, (u, n) in enumerate([("/", "Ana sayfa")] + crumbs)
+        ]
+        schemas.append(
+            {
+                "@context": "https://schema.org",
+                "@type": "BreadcrumbList",
+                "itemListElement": items,
+            }
+        )
+    ld = "".join(f'<script type="application/ld+json">{json.dumps(s, ensure_ascii=False)}</script>' for s in schemas)
+    bc = ""
+    if crumbs and not dark:
+        links = "".join(f' / <a href="{u}">{escape(n)}</a>' for u, n in crumbs[:-1])
+        bc = f'<div class="wrap bc"><a href="/">Ana sayfa</a>{links} / {escape(crumbs[-1][1])}</div>'
+    nav = "".join(f'<li><a href="{u}"{" aria-current=page" if path.startswith(u) else ""}>{n}</a></li>' for u, n in NAV)
+    preload = '<link rel="preload" as="image" href="/img/v3-deniz-1600.webp" media="(min-width:761px)"><link rel="preload" as="image" href="/img/v3-deniz-800.webp" media="(max-width:760px)">' if path == "/" else ""
+    index = '<meta name="robots" content="noindex">' if path == "/404/" else f'<link rel="canonical" href="{canonical}"><link rel="alternate" hreflang="tr" href="{canonical}"><link rel="alternate" hreflang="x-default" href="{canonical}">'
+    html = f"""<!doctype html><!-- {NOTICE} --><html lang="{lang}"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{escape(title)}</title><meta name="description" content="{escape(desc)}">
+{index}<meta name="author" content="Mehmet KURU Dev"><meta name="copyright" content="© {date.today().year} Mehmet KURU Dev, FSM Watermakers">
+<meta property="og:type" content="website"><meta property="og:title" content="{escape(title)}"><meta property="og:description" content="{escape(desc)}">
+<meta property="og:url" content="{canonical}"><meta property="og:image" content="{SITE}/img/g-yat-1200.webp"><meta property="og:locale" content="tr_TR">
+<meta name="theme-color" content="{'#0b1211' if dark else '#ffffff'}"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/saira-condensed-600-latin.woff2" as="font" type="font/woff2" crossorigin>{preload}<style>{CSS.strip()}</style>{ld}</head><body{' class="dk"' if dark else ''}>
+<a class="skip" href="#main">İçeriğe geç</a>
+<header><div class="wrap hd"><a class="lo" href="/" aria-label="FSM Watermakers ana sayfa"><img class="d" src="/img/logo-480.webp" alt="FSM Watermakers" width="150" height="44"><img class="w" src="/img/logo-light-480.webp" alt="" width="150" height="44"></a>
+<nav id="nav" aria-label="Ana menü"><ul>{nav}</ul></nav><a class="btn" href="/teklif-al/">Teklif al</a><button class="mb" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menü"><i></i></button></div></header>
+<script>(function(d){{d.documentElement.classList.add('js');var h=d.querySelector('header'),b=d.querySelector('.mb'),n=d.getElementById('nav'),t=function(o){{n.classList.toggle('on',o);b.setAttribute('aria-expanded',o);d.body.classList.toggle('nl',o)}},s=function(){{h.classList.toggle('sc',scrollY>40)}};
+b.onclick=function(){{t(!n.classList.contains('on'))}};d.addEventListener('keydown',function(e){{if(e.key=='Escape'&&n.classList.contains('on')){{t(false);b.focus()}}}});addEventListener('scroll',s,{{passive:true}});s();
+addEventListener('load',function(){{var c=navigator.connection;if(matchMedia('(prefers-reduced-motion: reduce)').matches||(c&&c.saveData)||!('IntersectionObserver'in window))return;d.querySelectorAll('video[data-src]').forEach(function(v){{new IntersectionObserver(function(e){{if(e[0].isIntersecting){{if(!v.src)v.src=v.dataset.src;v.play().then(function(){{v.classList.add('on')}}).catch(function(){{}})}}else v.pause()}}).observe(v)}})}})}})(document)</script>
+{bc}<main id="main">{body}</main>
+<footer><div class="wrap"><img class="wm" src="/img/v3-fsm.svg" alt="FSM Watermakers" width="1843" height="194" loading="lazy"><div class="g">
+<div><strong>Modeller</strong><ul>{''.join(f'<li><a href="/urunler/{p["slug"]}/">{short_name(p)}</a></li>' for p in PRODUCTS)}</ul></div>
+<div><strong>FSM</strong><ul><li><a href="/hakkimizda/">Hakkımızda</a></li><li><a href="/servis-bakim/">Servis ve bakım</a></li><li><a href="/bayi-ol/">Bayi ol</a></li></ul></div>
+<div><strong>Bilgi</strong><ul><li><a href="/hangi-su-yapici/">Model seçimi</a></li><li><a href="/rehber/">Rehber</a></li><li><a href="/sss/">Sık sorulanlar</a></li></ul></div>
+<div><strong>Bölgeler</strong><ul>{''.join(f'<li><a href="/bolgeler/{r["slug"]}/">{r["name"]}</a></li>' for r in REGIONS)}</ul></div>
+<div><strong>İletişim</strong><ul><li><a href="tel:{BIZ['phone']}">{BIZ['phone_display']}</a></li><li><a href="{WA}" rel="noopener">WhatsApp</a></li><li><a href="mailto:{BIZ['email']}">{BIZ['email']}</a></li></ul><div class="ad">{BIZ['street']}<br>{BIZ['district']} / {BIZ['city']}</div></div>
+</div><div class="cp"><span>© {date.today().year} FSM Watermakers. Tüm hakları saklıdır.</span><span>Tasarım ve kod © {date.today().year} Mehmet KURU Dev. İzinsiz kopyalanamaz.</span></div></div></footer>
+</body></html>"""
+    d = os.path.join(OUT, path.strip("/"))
+    os.makedirs(d, exist_ok=True)
+    with open(os.path.join(d, "index.html"), "w", encoding="utf-8") as f:
+        f.write(html)
+    PAGES.append(path)
 
 
 def build():
@@ -558,60 +564,11 @@ def build():
 <div class="bd"><span class="pill">{p['cap']}</span><h3>{p['name']}</h3><p>{p['short']}</p><span class="more" style="color:var(--blue);font-weight:700">İncele →</span></div></a>"""
         for p in PRODUCTS
     )
-    wave = '<svg class="wave" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"><path fill="#9cc4ff" opacity=".55" d="M0 78c210 34 420 26 640-6s470-62 800-60v108H0z"/><path fill="#3f80ee" opacity=".7" d="M0 92c240 26 470 14 700-12s470-46 740-36v76H0z"/><path fill="#fff" d="M0 104c260 14 500 4 740-16s470-28 700-14v46H0z"/></svg>'
-    six = "".join(
-        f"""<a class="card" href="/urunler/{p['slug']}/"><div class="ph{' ct' if p['slug'] in ('nemo','whale') or photo(p).endswith('-beyaz') else ''}">{img(photo(p), p['name'] + ' su yapıcı', sizes='(max-width:520px) 50vw, (max-width:1180px) 33vw, 190px')}</div><h3>{p['name']}</h3><span class="k">{p['cap']}</span><p>{p['short']}</p><span class="more">İncele →</span></a>"""
-        for p in PRODUCTS
-    ) + f"""<a class="card" href="/servis-bakim/"><div class="ph">{ICONS['service']}</div><h3>Servis ve bakım</h3><span class="k">Kurulum, kışlama</span><p>Montaj, filtre ve membran değişimi, sezon öncesi bakım.</p><span class="more">İncele →</span></a>"""
-
-    # Home
-    home = f"""<section class="hero"><div class="pic">{img('g-yat', 'FSM su yapıcı kurulu motoryat, marinada', eager=True, sizes='(max-width:820px) 100vw, 56vw')}</div>
-<div class="wrap" style="position:relative"><div class="in">
-<h1>Denizin ortasında <em>kendi içme suyunuz</em></h1>
-<p class="sub">Yat, gulet ve tekneler için sessiz su yapıcı</p>
-<p class="lead">FSM su yapıcılar deniz suyunu saatte 50 litreden 1.500 litreye kadar içme suyuna çevirir. Sessiz çalışır, kendini yıkar, sizi marinaya bağlamaz.</p>
-<div class="cta"><a class="btn" href="/teklif-al/">Teklif al {UI['arrow']}</a><a class="btn alt" href="/urunler/">Modelleri incele</a></div>
-<ul class="pts"><li>{ICONS['drop']}<b>50–1.500 L</b>saatlik kapasite</li><li>{ICONS['shield']}<b>3 yıl garanti</b>mekanik aksamda</li><li>{ICONS['quiet']}<b>Sessiz</b>titreşim takozlu</li><li>{ICONS['auto']}<b>%99+ arıtma</b>tuz giderimi</li></ul></div>
-<a class="call" href="tel:{BIZ['phone']}"><i>{UI['phone']}</i><span><span class="a">Hemen arayın</span><span class="b">Teknenize uygun modeli konuşalım</span><span class="c">{BIZ['phone_display']}</span><span class="d">WhatsApp'tan da yazabilirsiniz</span></span></a></div>{wave}</section>
-<div class="wrap bb"><div><div><h2>Teknenize kaç litre su gerekir?</h2><p>Üç soruda size uygun FSM modelini bulun.</p></div>
-<div class="m"><div class="li">{UI['people']}<span><b>Kişi sayısı</b>Günlük içme ve kullanım suyu</span></div><div class="li">{UI['bolt']}<span><b>Enerji</b>Akü, jeneratör veya sahil elektriği</span></div></div>
-<a class="btn wh" href="/hangi-su-yapici/">Modelimi bul {UI['arrow']}</a></div></div>
-<section><div class="wrap"><div class="center"><h2 class="ul">Her tekneye bir FSM</h2><p class="lead">Küçük yelkenliden gemiye beş seri. Fiyatı teknenize göre hazırlıyoruz.</p></div>
-<div class="cards six" style="margin-top:34px">{six}</div></div></section>
-<section style="padding-top:8px"><div class="wrap"><div class="why"><div class="p">{img('why', 'Atölyede teslimata hazırlanan FSM su yapıcı', sizes='(max-width:820px) 100vw, 360px')}<div class="bg"><b>3 yıl</b>mekanik aksam garantisi</div></div>
-<div class="t"><h2>Neden FSM?</h2><p style="margin:0;color:var(--mute)">Tekneyi zaten aldınız. Eksik olan; sessiz, sorunsuz ve hep hazır bir içme suyu kaynağı.</p>
-<div class="q"><div class="li">{ICONS['quiet']}<span><b>Sessiz</b>Pompalar ve kasa ayrı titreşim takozlarına oturur.</span></div><div class="li">{ICONS['auto']}<span><b>Kendini yıkar</b>Durduğunda sistemi otomatik tatlı suyla temizler.</span></div>
-<div class="li">{ICONS['italy']}<span><b>İtalyan pompa</b>Annovi Reverberi ve Tellarini, FilmTec membran.</span></div><div class="li">{ICONS['service']}<span><b>Yakında servis</b>Bodrum'dan Kıbrıs'a, İstanbul'dan Karadeniz'e.</span></div></div></div>
-<div class="nc"><h3>Sorunuz mu var?</h3><p>Tekneniz için doğru kapasiteyi birlikte belirleyelim.</p><a class="n" href="tel:{BIZ['phone']}">{BIZ['phone_display']}</a><ul><li>Tekneye özel teklif</li><li>Kurulum ve devreye alma</li><li>Bakım ve kışlama</li></ul><a class="btn red" href="/teklif-al/">Teklif al</a></div></div></div></section>
-<section class="dark"><div class="wrap grid2"><div><h2>55 bar basınç, tek bir membran, tertemiz su</h2>
-<p class="lead">Deniz suyu filtrelenir, İtalyan pompayla yüksek basınca çıkar ve membrandan geçer. Tuz denize döner, içme suyu tankınıza gider. Durduğunda sistem kendini tatlı suyla yıkar.</p>
-<div class="cta"><a class="btn ghost" href="/rehber/su-yapici-nedir/">Adım adım oku</a></div></div>
-<div class="vid"><video muted loop playsinline preload="none" poster="/img/basinc-poster.webp" width="960" height="540" aria-label="FSM su yapıcının basınç göstergesi çalışırken" data-src="/img/basinc.mp4"></video></div></div></section>
-<section><div class="wrap"><div class="steps">
-<div class="step"><h3>Filtrele</h3><p>20 ve 5 mikron ön filtreler kumu ve partikülleri tutar.</p></div>
-<div class="step"><h3>Basınçla</h3><p>Annovi Reverberi pompa suyu 55-60 bara çıkarır.</p></div>
-<div class="step"><h3>Arıt</h3><p>FilmTec membran tuzun %99'undan fazlasını ayırır.</p></div>
-<div class="step"><h3>Yıka</h3><p>Her durdurmada otomatik ters yıkama; içeride tuzlu su kalmaz.</p></div></div></div></section>
-<section class="tint"><div class="wrap"><div class="center"><h2 class="ul">Teknelerde ve atölyemizde FSM</h2></div>
-<div class="gal" style="margin-top:36px">
-<figure class="w t">{img('g-yat', 'FSM su yapıcı kurulu motoryat, marinada', sizes='(max-width:520px) 100vw, 50vw')}<figcaption>Motoryat, İstanbul</figcaption></figure>
-<figure>{img('g-panel', 'Tekne makine dairesinde çalışan FSM paneli', sizes='(max-width:520px) 100vw, 25vw')}<figcaption>Makine dairesinde FSM</figcaption></figure>
-<figure class="t">{img('g-tektus', 'FSM su yapıcının start stop butonu ve basınç göstergesi', sizes='(max-width:520px) 100vw, 25vw')}<figcaption>Tek tuşla çalıştırma</figcaption></figure>
-<figure>{img('g-membran', 'Yüksek kapasiteli FSM sisteminin pompa ve membran grubu', sizes='(max-width:520px) 100vw, 25vw')}<figcaption>Yüksek kapasiteli sistem</figcaption></figure>
-<figure class="w">{img('g-pompa', 'Atölyede test edilen FSM yüksek basınç pompası', sizes='(max-width:520px) 100vw, 50vw')}<figcaption>Her cihaz atölyede test edilir</figcaption></figure>
-<figure>{img('g-sirena', 'FSM su yapıcı kurulu Sirena motoryatı', sizes='(max-width:520px) 100vw, 25vw')}<figcaption>Sirena, motoryat</figcaption></figure>
-<figure>{img('g-urun', 'Teslime hazır FSM su yapıcı', sizes='(max-width:520px) 100vw, 25vw')}<figcaption>Teslime hazır</figcaption></figure>
-</div></div></section>
-<section><div class="wrap center"><h2 class="ul">FSM kullanan teknelerden</h2><div class="refs" style="justify-content:center;margin-top:30px">{''.join(f'<span>{x}</span>' for x in REFERENCES[:8])}</div></div></section>
-<section class="tint"><div class="wrap" style="max-width:860px"><div class="center"><h2 class="ul">Sık sorulanlar</h2></div>{''.join(f'<details><summary>{escape(q)}</summary><p>{escape(a)}</p></details>' for q, a in FAQ[:4])}
-<p class="center"><a href="/sss/">Tüm sorular →</a></p></div></section>
-<script>(function(){{var v=document.querySelector('video[data-src]');if(!v)return;var go=function(){{v.src=v.dataset.src;v.play().catch(function(){{}})}};
-if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;if('IntersectionObserver'in window){{var o=new IntersectionObserver(function(e){{if(e[0].isIntersecting){{go();o.disconnect()}}}});o.observe(v)}}}})();</script>"""
     page(
         "/",
         "Tekne Su Yapıcı ve Watermaker | Sessiz Deniz Suyu Arıtma | FSM",
         "FSM Watermakers: yat, gulet ve tekneler için sessiz su yapıcı. Deniz suyunu saatte 50-1.500 litre içme suyuna çevirir. İtalyan pompa, 3 yıl garanti. Teklif alın.",
-        home,
+        home(),
     )
 
     # Products list
@@ -619,11 +576,7 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;if('Intersectio
         f"<tr><td><strong>{a}</strong></td><td>{b}</td><td>{c}</td><td>{d}</td></tr>"
         for a, b, c, d in CAPACITY_TABLE
     )
-    body = f"""<section><div class="wrap"><h1>FSM su yapıcı modelleri</h1>
-<p class="lead">Beş seri, 50 L/saatten 1.500 L/saate kadar kapasite. Tüm modeller aynı İtalyan bileşenlerle üretilir.</p>
-<h2 class="sr">Modeller</h2>
-<div class="cards five" style="margin-top:30px">{cards}</div></div></section>
-<section class="tint"><div class="wrap"><h2>Kapasite tablosu</h2><div class="tbl"><table><thead><tr><th>Model</th><th>Kapasite</th><th>Enerji</th><th>Uygun tekne</th></tr></thead><tbody>{rows}</tbody></table></div>
+    body = product_list() + f"""<section class="tint"><div class="wrap"><h2>Kapasite tablosu</h2><div class="tbl"><table><thead><tr><th>Model</th><th>Kapasite</th><th>Enerji</th><th>Uygun tekne</th></tr></thead><tbody>{rows}</tbody></table></div>
 <p class="note">Fiyatlar tekneye, enerji tipine ve montaja göre değiştiği için teklifle verilir.</p><div class="cta">{quote_btn()}</div></div></section>
 <section><div class="wrap"><h2>Tüm modellerde ortak özellikler</h2><ul class="ticks">{''.join(f'<li>{x}</li>' for x in COMMON_FEATURES)}</ul>
 <h2>Ek ürünler</h2><ul class="ticks"><li>FSM Pure içme suyu ünitesi</li><li>UV ve aktif karbon filtre seti</li><li>Yedek membran, filtre ve pompalar</li></ul></div></section>"""
@@ -649,13 +602,7 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;if('Intersectio
     )
 
     for p in PRODUCTS:
-        body = f"""<section class="ph-hero"><div class="wrap grid2"><div class="rounded">{img(photo(p), p['name'] + ' su yapıcı', eager=True)}</div><div>
-<span class="eyebrow">FSM su yapıcı</span><h1>{p['name']}</h1><p class="lead">{p['short']}</p><p>{p['body']}</p>
-<div class="tbl"><table><tbody><tr><th>Kapasite</th><td>{p['cap']}</td></tr><tr><th>Enerji</th><td>{p['power']}</td></tr><tr><th>Uygun tekne</th><td>{p['fit']}</td></tr><tr><th>Garanti</th><td>Mekanik aksamda 3 yıl</td></tr></tbody></table></div>
-<div class="cta">{quote_btn(p['slug'])}<a class="btn alt" href="/hangi-su-yapici/">Kapasite hesapla</a></div></div></div></section>
-<section><div class="wrap grid2"><div><span class="eyebrow">Teknik donanım</span><h2>Her parçası denize göre seçildi</h2><ul class="ticks">{''.join(f'<li>{x}</li>' for x in COMMON_FEATURES)}</ul></div>
-<div class="card">{img(p['img'], p['name'] + ' teknik çizim ve ölçüler')}<p class="note" style="margin:10px 0 0">Teknik çizim ve ölçüler (mm). Ölçüler kapasiteye göre değişebilir.</p></div></div></section>
-<section class="tight"><div class="wrap"><div class="band"><div><h2>{p['name']} için teklif alın</h2><p>Teknenizin bilgilerini yazın, aynı gün size özel teklif gönderelim.</p></div>{quote_btn(p['slug'])}</div></div></section>"""
+        body = product(p)
         schema = {
             "@context": "https://schema.org",
             "@type": "Product",
@@ -708,7 +655,7 @@ r.textContent='Günlük ihtiyaç yaklaşık '+d+' litre. Saatte en az '+need+' l
         for p in PRODUCTS
     )
     body = f"""<section><div class="wrap grid2"><div><h1>Teklif alın</h1>
-<p class="lead">Teknenizin bilgilerini yazın, size özel teklifi aynı gün içinde gönderelim. Form WhatsApp veya e-posta ile bize iletilir.</p>
+<p class="lead">Teknenizin bilgilerini yazın, size özel teklifi en kısa sürede gönderelim. Form WhatsApp veya e-posta ile bize iletilir.</p>
 <form id="q"><label>Adınız<input name="ad" required autocomplete="name"></label>
 <label>Telefon<input name="tel" type="tel" required autocomplete="tel"></label>
 <label>Model<select name="model"><option value="">Emin değilim, önerin</option>{opts}<option value="dc">12 V DC model</option><option value="kara">Kara tesisi</option></select></label>
@@ -727,7 +674,7 @@ location.href=via==='wa'?'https://wa.me/{BIZ['whatsapp']}?text='+encodeURICompon
     page(
         "/teklif-al/",
         "Su Yapıcı Teklif Al | FSM Watermakers",
-        "Tekneniz için su yapıcı teklifi alın. Tekne boyu, kişi sayısı ve marinayı yazın; size özel teklifi aynı gün gönderelim.",
+        "Tekneniz için su yapıcı teklifi alın. Tekne boyu, kişi sayısı ve marinayı yazın; size özel teklifi en kısa sürede gönderelim.",
         body,
         crumbs=[("/teklif-al/", "Teklif al")],
     )
@@ -945,15 +892,9 @@ location.href=via==='wa'?'https://wa.me/{BIZ['whatsapp']}?text='+encodeURICompon
             "/img/*\n  Cache-Control: public, max-age=31536000, immutable\n/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n"
         )
     with open(os.path.join(OUT, "_redirects"), "w") as f:
-        f.write("/urunler/octobus/ /urunler/octopus/ 301\n/versiyon2/urunler/octobus/ /versiyon2/urunler/octopus/ 301\n/versiyon3/urunler/octobus/ /versiyon3/urunler/octopus/ 301\n")
+        f.write("/urunler/octobus/ /urunler/octopus/ 301\n" + "".join(f"/{v} / 301\n/{v}/urunler/octobus/ /urunler/octopus/ 301\n/{v}/* /:splat 301\n" for v in ("versiyon2", "versiyon3")))
     print(f"{len(PAGES)} pages built")
 
 
 if __name__ == "__main__":
     build()
-    import versiyon2
-
-    versiyon2.build()
-    import versiyon3
-
-    versiyon3.build()
