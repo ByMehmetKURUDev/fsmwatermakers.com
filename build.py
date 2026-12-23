@@ -945,7 +945,7 @@ location.href=via==='wa'?'https://wa.me/{BIZ['whatsapp']}?text='+encodeURICompon
             "/img/*\n  Cache-Control: public, max-age=31536000, immutable\n/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n"
         )
     with open(os.path.join(OUT, "_redirects"), "w") as f:
-        f.write("/urunler/octobus/ /urunler/octopus/ 301\n/versiyon2/urunler/octobus/ /versiyon2/urunler/octopus/ 301\n")
+        f.write("/urunler/octobus/ /urunler/octopus/ 301\n/versiyon2/urunler/octobus/ /versiyon2/urunler/octopus/ 301\n/versiyon3/urunler/octobus/ /versiyon3/urunler/octopus/ 301\n")
     print(f"{len(PAGES)} pages built")
 
 
@@ -954,3 +954,6 @@ if __name__ == "__main__":
     import versiyon2
 
     versiyon2.build()
+    import versiyon3
+
+    versiyon3.build()

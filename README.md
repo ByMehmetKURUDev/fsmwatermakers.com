@@ -4,6 +4,7 @@ FSM Watermakers'ın resmi sitesi. Saf statik HTML, harici bağımlılık yok.
 
 - `build.py`: Tüm sayfaları, sitemap, robots.txt, llms.txt ve şema verilerini `public/` içine üretir (`python3 build.py`).
 - `versiyon2.py`: İkinci tasarım (koyu). `/versiyon2/` altında yayınlanır, arama motorlarına kapalıdır (noindex). `build.py` bunu da çalıştırır.
+- `versiyon3.py`: Üçüncü tasarım (beyaz, büyük başlıklı). `/versiyon3/` altında yayınlanır, noindex. İçeriği `versiyon2.py` dosyasından alır.
 - `public/`: Yayınlanan site. Görseller `public/img/` içinde WebP olarak durur.
 
 ## Cloudflare Pages ayarı
